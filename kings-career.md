@@ -11,6 +11,15 @@ Everything personal lives **outside** the plugin, in the candidate's profile, fo
 
 Source: [`plugins/kings-career`](https://github.com/Kings-Platform/KingsAI/tree/main/plugins/kings-career).
 
+#### Index
+
+- [Setup](#setup)
+- [Why](#why)
+- [Flow](#flow)
+- [Components](#components)
+- [AI autonomy](#ai-autonomy)
+- [The profile](#the-profile)
+
 ## Setup
 
 ```bash
