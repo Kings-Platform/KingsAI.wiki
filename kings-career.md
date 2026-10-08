@@ -24,8 +24,8 @@ cp -r <KingsAI>/plugins/kings-career/profile-template ~/.kings-ai/career
 | Requirement | Used for | Notes |
 |---|---|---|
 | ![Claude in Chrome](https://img.shields.io/badge/Claude_in_Chrome-D97757?logo=claude&logoColor=white) | LinkedIn, ATS forms, reading postings | Logged in with the candidate's accounts; the agents name its tools explicitly |
+| ![Gmail connector](https://img.shields.io/badge/Gmail_connector-EA4335?logo=gmail&logoColor=white) | Inbox triage, recruiter threads | Read-only: sending never goes through it, since it can't attach the CV |
 | A local send-email command | Application emails | Must attach a file (the CV). The profile index names the command; email connectors can't attach |
-| A read-only email tool | Inbox triage, recruiter threads | A connector or client that reads; sending never goes through it |
 
 ## Why
 
