@@ -6,10 +6,10 @@ Swift and iOS. The rules live in two guides found by named path — `SWIFT_STYLE
 
 | Component | Type | What it does |
 |---|---|---|
-| `unit-tests` | Skill | The order of a unit test task: context, approved scenario map, writing handed to the agent, double check, when to run |
-| `unit-tests-write` | Agent | Writes the doubles and the suite of one unit from the approved map — never touches production code, never runs |
-| `unit-tests-run` | Agent | Runs an assembled test command and reports per test — only when the user asked for a run |
-| `swift-code-style` | Skill | Applies the code style and screen structure while writing Swift |
+| `unit-tests` | ![Skill](https://img.shields.io/badge/skill-blue) | The order of a unit test task: context, approved scenario map, writing handed to the agent, double check, when to run |
+| `unit-tests-write` | ![Agent](https://img.shields.io/badge/agent-blueviolet) | Writes the doubles and the suite of one unit from the approved map — never touches production code, never runs |
+| `unit-tests-run` | ![Agent](https://img.shields.io/badge/agent-blueviolet) | Runs an assembled test command and reports per test — only when the user asked for a run |
+| `swift-code-style` | ![Skill](https://img.shields.io/badge/skill-blue) | Applies the code style and screen structure while writing Swift |
 
 ## Flow: a unit test task
 

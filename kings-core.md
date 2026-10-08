@@ -6,13 +6,13 @@ Agents and skills that work in **any project**. They carry no project paths: the
 
 | Component | Type | What it does |
 |---|---|---|
-| `docs-sync` | Agent | Keeps the project's living docs in sync with what a session delivered; works from a written summary, never from the conversation |
-| `style-review` | Agent | Reviews a branch's diff against the written standard — reports, never edits |
-| `pre-review` | Skill | The cycle around `style-review` before human review |
-| `code-review-analysis` | Skill | A round of PR review comments, recorded in `CR-<PR>.md` |
-| `new-demand` | Skill | Opens a demand: inputs, context, doc with timeline, plan |
-| `readme-style` | Skill | README standard |
-| `fig-layout` | Skill | Reads a Figma `.fig` with `kings fig-parse` (KingsScript) |
+| `docs-sync` | ![Agent](https://img.shields.io/badge/agent-blueviolet) | Keeps the project's living docs in sync with what a session delivered; works from a written summary, never from the conversation |
+| `style-review` | ![Agent](https://img.shields.io/badge/agent-blueviolet) | Reviews a branch's diff against the written standard — reports, never edits |
+| `pre-review` | ![Skill](https://img.shields.io/badge/skill-blue) | The cycle around `style-review` before human review |
+| `code-review-analysis` | ![Skill](https://img.shields.io/badge/skill-blue) | A round of PR review comments, recorded in `CR-<PR>.md` |
+| `new-demand` | ![Skill](https://img.shields.io/badge/skill-blue) | Opens a demand: inputs, context, doc with timeline, plan |
+| `readme-style` | ![Skill](https://img.shields.io/badge/skill-blue) | README standard |
+| `fig-layout` | ![Skill](https://img.shields.io/badge/skill-blue) | Reads a Figma `.fig` with `kings fig-parse` (KingsScript) |
 
 ## Flow: closing a unit of work
 

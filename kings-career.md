@@ -1,14 +1,42 @@
 # kings-career
 
+![Claude Code](https://img.shields.io/badge/Claude_Code-D97757?logo=claude&logoColor=white)
+[![Version](https://img.shields.io/badge/version-1.0.0-orange)](https://github.com/Kings-Platform/KingsAI/releases/tag/kings-career-1.0.0)
+
+</br>
+
 Job search as an **operation**: a posting link comes in; a screened, applied and recorded result comes out, with the human only where the human is needed.
 
-Everything personal lives **outside** the plugin, in the candidate's profile, found through the named path `CAREER_PROFILE` (default `~/.kings-ai/career/README.md`). The plugin holds the procedures; the profile holds the facts, the rules, the texts and the pipeline. Point the name at another profile and the same plugin serves another person.
+Everything personal lives **outside** the plugin, in the candidate's profile, found through the named path `CAREER_PROFILE`. The plugin holds the procedures; the profile holds the facts, the rules, the texts and the pipeline. Point the name at another profile and the same plugin serves another person.
 
-> Status: branch `feature/kings-career`, [PR #8](https://github.com/Kings-Platform/KingsAI/pull/8).
+Source: [`plugins/kings-career`](https://github.com/Kings-Platform/KingsAI/tree/main/plugins/kings-career).
+
+## Setup
+
+```bash
+claude plugin install kings-career@kingsai --scope user
+cp -r <KingsAI>/plugins/kings-career/profile-template ~/.kings-ai/career
+# fill the profile; a skill that hits an empty setting asks, it never guesses
+```
+
+### Requirements
+
+| Requirement | Used for | Notes |
+|---|---|---|
+| ![Claude in Chrome](https://img.shields.io/badge/Claude_in_Chrome-D97757?logo=claude&logoColor=white) | LinkedIn, ATS forms, reading postings | Logged in with the candidate's accounts; the agents name its tools explicitly |
+| A local send-email command | Application emails | Must attach a file (the CV). The profile index names the command; email connectors can't attach |
+| A read-only email tool | Inbox triage, recruiter threads | A connector or client that reads; sending never goes through it |
 
 ## Why
 
-A job search run with an AI assistant has volume (dozens of postings a week, each on a different channel), rules (how to present yourself, what never to say, salary bands), state (where you applied, who was contacted, what's pending with you) and external limits (weekly invitation caps, browser permissions, CAPTCHAs). Kept in the conversation, that gets lost at the first context compaction and costs tokens on every posting. The plugin separates:
+A job search run with an AI assistant has:
+
+- **Volume:** dozens of postings a week, each on a different channel
+- **Rules:** how to present yourself, what never to say, salary bands
+- **State:** where you applied, who was contacted, what's pending with you
+- **External limits:** weekly invitation caps, browser permissions, CAPTCHAs
+
+Kept in the conversation, that gets lost at the first context compaction and costs tokens on every posting. The plugin separates:
 
 | Layer | Lives in | Public? |
 |---|---|---|
@@ -45,22 +73,22 @@ The user sees **one line per link**, plus what only they can do.
 
 | Component | Type | What it does | Stops for the user when |
 |---|---|---|---|
-| `job-intake` | Skill | Entry point for a posting link: screen, duplicate check, fit by the rules, route, record | Red flag; seniority gap with `ask first`; a channel the user must click (Easy Apply) |
-| `ats-apply` | Skill | Resolves every answer from the profile, hands the form to `form-filler` with the platform playbook, records | A question with no answer in the bank; a blocked platform |
-| `application-email` | Skill | Template in the posting's language, CV attached, sent through the profile's own command | Red flag |
-| `linkedin-outreach` | Skill | Invitation with note or DM from the templates; counts the weekly budget; queues the rest | Never sends past the budget |
-| `reply-drafter` | Skill | Reply to a recruiter in the profile's tone | Always — shown before sending |
-| `inbox-triage` | Skill | Classifies recent email (rejection, confirmation, process, action for the user, noise); updates the pipeline | Activation links, replies |
-| `interview-prep` | Skill | Topics, STAR stories with numbers, audio scripts, platform rules | Always — prepares, never performs |
-| `job-screener` | Agent | Reads a posting or post (follows the redirect) → structured card. Read-only browser | Login walls |
-| `form-filler` | Agent | One ATS form, start to submit, from a playbook and resolved answers | Account, login, CAPTCHA, document numbers, unanswered questions |
-| `pipeline-keeper` | Agent | The only writer of the pipeline; duplicate check before adding | A Notion pipeline (not supported yet) |
+| `job-intake` | ![Skill](https://img.shields.io/badge/skill-blue) | Entry point for a posting link: screen, duplicate check, fit by the rules, route, record | Red flag; seniority gap with `ask first`; a channel the user must click (Easy Apply) |
+| `ats-apply` | ![Skill](https://img.shields.io/badge/skill-blue) | Resolves every answer from the profile, hands the form to `form-filler` with the platform playbook, records | A question with no answer in the bank; a blocked platform |
+| `application-email` | ![Skill](https://img.shields.io/badge/skill-blue) | Template in the posting's language, CV attached, sent through the profile's own command | Red flag |
+| `linkedin-outreach` | ![Skill](https://img.shields.io/badge/skill-blue) | Invitation with note or DM from the templates; counts the weekly budget; queues the rest | Never sends past the budget |
+| `reply-drafter` | ![Skill](https://img.shields.io/badge/skill-blue) | Reply to a recruiter in the profile's tone | Always — shown before sending |
+| `inbox-triage` | ![Skill](https://img.shields.io/badge/skill-blue) | Classifies recent email (rejection, confirmation, process, action for the user, noise); updates the pipeline | Activation links, replies |
+| `interview-prep` | ![Skill](https://img.shields.io/badge/skill-blue) | Topics, STAR stories with numbers, audio scripts, platform rules | Always — prepares, never performs |
+| `job-screener` | ![Agent](https://img.shields.io/badge/agent-blueviolet) | Reads a posting or post (follows the redirect) → structured card. Read-only browser | Login walls |
+| `form-filler` | ![Agent](https://img.shields.io/badge/agent-blueviolet) | One ATS form, start to submit, from a playbook and resolved answers | Account, login, CAPTCHA, document numbers, unanswered questions |
+| `pipeline-keeper` | ![Agent](https://img.shields.io/badge/agent-blueviolet) | The only writer of the pipeline; duplicate check before adding | A Notion pipeline (not supported yet) |
 
 ### ATS playbooks
 
-One file per platform under `skills/ats-apply/playbooks/`: what works (selectors, input technique), what breaks (autofill traps, hidden option lists, cookie banners), what stays with the user. Greenhouse, Lever, Ashby, Workday, Workable, SmartRecruiters, InHire, Gupy, Zoho Recruit, SuccessFactors, Oracle Cloud, plus a generic one. The `form-filler` returns `notes` after each form; the skill folds them back into the playbook.
+One file per platform under [`skills/ats-apply/playbooks/`](https://github.com/Kings-Platform/KingsAI/tree/main/plugins/kings-career/skills/ats-apply/playbooks): what works (selectors, input technique), what breaks (autofill traps, hidden option lists, cookie banners), what stays with the user. A platform without a playbook falls back to the generic one, and the `form-filler` returns `notes` after each form; the skill folds them back into the playbook, so the next form on that platform is cheaper. The folder is the list of supported platforms.
 
-## Autonomy
+## AI autonomy
 
 | Action | Default |
 |---|---|
@@ -77,8 +105,10 @@ The profile's `rules.md` overrides the defaults per candidate, except the two et
 
 ## The profile
 
+The named path `CAREER_PROFILE` points to the profile's index; the default is `~/.kings-ai/career/README.md`, and any other location works through an override in `~/.kings-ai/paths.md`. The shape is the contract:
+
 ```
-~/.kings-ai/career/
+<profile>/
 ├── README.md      index + settings: languages, CV paths, send-email command, pipeline, invitation budget
 ├── facts.md       external version of who you are; an "Internal" section for what must never leak
 ├── rules.md       presentation, never-say, targeting, outreach, red flags, autonomy overrides
@@ -87,16 +117,4 @@ The profile's `rules.md` overrides the defaults per candidate, except the two et
 └── pipeline.md    applications, outreach, queue (or a pointer to a pre-existing log)
 ```
 
-The template ships in the plugin: [`profile-template/`](https://github.com/Kings-Platform/KingsAI/tree/feature/kings-career/plugins/kings-career/profile-template). Skills **read** it and never copy it: a rule lives in one place.
-
-## Setup
-
-```bash
-claude plugin install kings-career@kingsai --scope user
-cp -r <KingsAI>/plugins/kings-career/profile-template ~/.kings-ai/career
-# fill the profile; a skill that hits an empty setting asks, it never guesses
-```
-
-Needs a browser tool the user is logged into (Claude in Chrome) for LinkedIn and ATS forms, and a local command that can send an email with an attachment.
-
-Source: [`plugins/kings-career`](https://github.com/Kings-Platform/KingsAI/tree/feature/kings-career/plugins/kings-career).
+The template ships in the plugin: [`profile-template/`](https://github.com/Kings-Platform/KingsAI/tree/main/plugins/kings-career/profile-template). Skills **read** it and never copy it: a rule lives in one place.
