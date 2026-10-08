@@ -1,6 +1,6 @@
 # kings-core
 
-Agents and skills that work in **any project**. They carry no project paths: they read the project's `CLAUDE.md` for what they need and fall back to the defaults listed in the README's [Project conventions](https://github.com/Kings-Platform/KingsAI#project-conventions).
+Agents and skills that work in **any project**. They carry no project paths: they read the project's `CLAUDE.md` for what they need and fall back to the defaults in [Project conventions](#project-conventions).
 
 Source: [`plugins/kings-core`](https://github.com/Kings-Platform/KingsAI/tree/main/plugins/kings-core).
 
@@ -8,6 +8,7 @@ Source: [`plugins/kings-core`](https://github.com/Kings-Platform/KingsAI/tree/ma
 
 - [Components](#components)
 - [Flow](#flow)
+- [Project conventions](#project-conventions)
 
 ## Components
 
@@ -37,3 +38,21 @@ flowchart LR
     A --> G[docs-sync agent]
     G --> H[Living docs updated]
 ```
+
+## Project conventions
+
+Skills and agents carry no project paths. They read the project's `CLAUDE.md` for what they need, and fall back to a default when it's silent:
+
+| The skills need to know | Default when `CLAUDE.md` doesn't say |
+|---|---|
+| Docs folder | `.ai/`, or `docs/` when that's already the convention |
+| Index of work (demands and their status) | `demandas/README.md` in the docs folder |
+| Where a demand's docs live | `demandas/<name>/` |
+| Style guide and conventions | `style-guide/` and `conventions/` in the docs folder |
+| Branching model and a branch's base | Never assumed — asked |
+| Who commits and opens PRs | The user; the AI drafts |
+| Building or running the app | Not allowed — static checks only |
+| Extra steps (ticket fields, notifications) | None |
+| A shared guide outside the repo | A named path (`SWIFT_STYLE_GUIDE`) — never a machine path |
+
+A company or project plugin adds its own specifics on top — never by editing `kings-core`.
