@@ -84,9 +84,9 @@ The user sees **one line per link**, plus what only they can do.
 | `form-filler` | ![Agent](https://img.shields.io/badge/agent-blueviolet) | One ATS form, start to submit, from a playbook and resolved answers | Account, login, CAPTCHA, document numbers, unanswered questions |
 | `pipeline-keeper` | ![Agent](https://img.shields.io/badge/agent-blueviolet) | The only writer of the pipeline; duplicate check before adding | A Notion pipeline (not supported yet) |
 
-### ATS playbooks
+### Platform guides (ATS)
 
-One file per platform under [`skills/ats-apply/playbooks/`](https://github.com/Kings-Platform/KingsAI/tree/main/plugins/kings-career/skills/ats-apply/playbooks). Each one holds:
+One guide per applicant tracking system (Greenhouse, Lever, Workday…), kept as a playbook under [`skills/ats-apply/playbooks/`](https://github.com/Kings-Platform/KingsAI/tree/main/plugins/kings-career/skills/ats-apply/playbooks). Each one holds:
 
 - **What works:** selectors, input technique per control
 - **What breaks:** autofill traps, hidden option lists, cookie banners
