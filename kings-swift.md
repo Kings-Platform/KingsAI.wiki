@@ -2,6 +2,13 @@
 
 Swift and iOS. The rules live in two guides found by named path — `SWIFT_STYLE_GUIDE` and `SWIFT_UNIT_TESTS` — in the named-path order: the machine's override is the standard, the project's conventions complement it, the default fills what's left.
 
+Source: [`plugins/kings-swift`](https://github.com/Kings-Platform/KingsAI/tree/main/plugins/kings-swift).
+
+#### Index
+
+- [Components](#components)
+- [Flow](#flow)
+
 ## Components
 
 | Component | Type | What it does |
@@ -11,7 +18,10 @@ Swift and iOS. The rules live in two guides found by named path — `SWIFT_STYLE
 | `unit-tests-run` | ![Agent](https://img.shields.io/badge/agent-blueviolet) | Runs an assembled test command and reports per test — only when the user asked for a run |
 | `swift-code-style` | ![Skill](https://img.shields.io/badge/skill-blue) | Applies the code style and screen structure while writing Swift |
 
-## Flow: a unit test task
+## Flow
+
+> [!NOTE]
+> A unit test task.
 
 ```mermaid
 flowchart TD
@@ -25,5 +35,3 @@ flowchart TD
 ```
 
 Why three pieces: the writer copies a reviewed reference suite and never decides a scenario; the runner never fixes a failure. The AI can't make a test pass by changing the test.
-
-Source: [`plugins/kings-swift`](https://github.com/Kings-Platform/KingsAI/tree/main/plugins/kings-swift).
