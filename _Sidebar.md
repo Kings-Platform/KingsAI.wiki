@@ -1,0 +1,10 @@
+**[Home](Home)**
+
+**Plugins**
+- [kings-core](kings-core)
+- [kings-swift](kings-swift)
+- [kings-career](kings-career)
+
+**Repo**
+- [README](https://github.com/Kings-Platform/KingsAI#readme)
+- [Install & named paths](https://github.com/Kings-Platform/KingsAI#install)
