@@ -1,22 +1,14 @@
 # kings-career
 
-Job search as an **operation**: a posting link comes in; a screened, applied and recorded
-result comes out, with the human only where the human is needed.
+Job search as an **operation**: a posting link comes in; a screened, applied and recorded result comes out, with the human only where the human is needed.
 
-Everything personal lives **outside** the plugin, in the candidate's profile, found through the
-named path `CAREER_PROFILE` (default `~/.kings-ai/career/README.md`). The plugin holds the
-procedures; the profile holds the facts, the rules, the texts and the pipeline. Point the name
-at another profile and the same plugin serves another person.
+Everything personal lives **outside** the plugin, in the candidate's profile, found through the named path `CAREER_PROFILE` (default `~/.kings-ai/career/README.md`). The plugin holds the procedures; the profile holds the facts, the rules, the texts and the pipeline. Point the name at another profile and the same plugin serves another person.
 
 > Status: branch `feature/kings-career`, [PR #8](https://github.com/Kings-Platform/KingsAI/pull/8).
 
 ## Why
 
-A job search run with an AI assistant has volume (dozens of postings a week, each on a
-different channel), rules (how to present yourself, what never to say, salary bands), state
-(where you applied, who was contacted, what's pending with you) and external limits (weekly
-invitation caps, browser permissions, CAPTCHAs). Kept in the conversation, that gets lost at
-the first context compaction and costs tokens on every posting. The plugin separates:
+A job search run with an AI assistant has volume (dozens of postings a week, each on a different channel), rules (how to present yourself, what never to say, salary bands), state (where you applied, who was contacted, what's pending with you) and external limits (weekly invitation caps, browser permissions, CAPTCHAs). Kept in the conversation, that gets lost at the first context compaction and costs tokens on every posting. The plugin separates:
 
 | Layer | Lives in | Public? |
 |---|---|---|
@@ -66,11 +58,7 @@ The user sees **one line per link**, plus what only they can do.
 
 ### ATS playbooks
 
-One file per platform under `skills/ats-apply/playbooks/`: what works (selectors, input
-technique), what breaks (autofill traps, hidden option lists, cookie banners), what stays with
-the user. Greenhouse, Lever, Ashby, Workday, Workable, SmartRecruiters, InHire, Gupy, Zoho
-Recruit, SuccessFactors, Oracle Cloud, plus a generic one. The `form-filler` returns `notes`
-after each form; the skill folds them back into the playbook.
+One file per platform under `skills/ats-apply/playbooks/`: what works (selectors, input technique), what breaks (autofill traps, hidden option lists, cookie banners), what stays with the user. Greenhouse, Lever, Ashby, Workday, Workable, SmartRecruiters, InHire, Gupy, Zoho Recruit, SuccessFactors, Oracle Cloud, plus a generic one. The `form-filler` returns `notes` after each form; the skill folds them back into the playbook.
 
 ## Autonomy
 
@@ -85,8 +73,7 @@ after each form; the skill folds them back into the playbook.
 | Salary outside the answer bank | Ask |
 | Work around a blocked tool or a platform limit | Never — report and queue |
 
-The profile's `rules.md` overrides the defaults per candidate, except the two ethical lines:
-replies are always shown, and tests are never taken by the AI.
+The profile's `rules.md` overrides the defaults per candidate, except the two ethical lines: replies are always shown, and tests are never taken by the AI.
 
 ## The profile
 
@@ -100,9 +87,7 @@ replies are always shown, and tests are never taken by the AI.
 └── pipeline.md    applications, outreach, queue (or a pointer to a pre-existing log)
 ```
 
-The template ships in the plugin:
-[`profile-template/`](https://github.com/Kings-Platform/KingsAI/tree/feature/kings-career/plugins/kings-career/profile-template).
-Skills **read** it and never copy it: a rule lives in one place.
+The template ships in the plugin: [`profile-template/`](https://github.com/Kings-Platform/KingsAI/tree/feature/kings-career/plugins/kings-career/profile-template). Skills **read** it and never copy it: a rule lives in one place.
 
 ## Setup
 
@@ -112,7 +97,6 @@ cp -r <KingsAI>/plugins/kings-career/profile-template ~/.kings-ai/career
 # fill the profile; a skill that hits an empty setting asks, it never guesses
 ```
 
-Needs a browser tool the user is logged into (Claude in Chrome) for LinkedIn and ATS forms, and
-a local command that can send an email with an attachment.
+Needs a browser tool the user is logged into (Claude in Chrome) for LinkedIn and ATS forms, and a local command that can send an email with an attachment.
 
 Source: [`plugins/kings-career`](https://github.com/Kings-Platform/KingsAI/tree/feature/kings-career/plugins/kings-career).

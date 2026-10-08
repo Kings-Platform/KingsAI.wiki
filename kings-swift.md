@@ -1,8 +1,6 @@
 # kings-swift
 
-Swift and iOS. The rules live in two guides found by named path — `SWIFT_STYLE_GUIDE` and
-`SWIFT_UNIT_TESTS` — in the named-path order: the machine's override is the standard, the
-project's conventions complement it, the default fills what's left.
+Swift and iOS. The rules live in two guides found by named path — `SWIFT_STYLE_GUIDE` and `SWIFT_UNIT_TESTS` — in the named-path order: the machine's override is the standard, the project's conventions complement it, the default fills what's left.
 
 ## Components
 
@@ -26,7 +24,6 @@ flowchart TD
     G --> H[Per-test result]
 ```
 
-Why three pieces: the writer copies a reviewed reference suite and never decides a scenario;
-the runner never fixes a failure. The AI can't make a test pass by changing the test.
+Why three pieces: the writer copies a reviewed reference suite and never decides a scenario; the runner never fixes a failure. The AI can't make a test pass by changing the test.
 
 Source: [`plugins/kings-swift`](https://github.com/Kings-Platform/KingsAI/tree/main/plugins/kings-swift).

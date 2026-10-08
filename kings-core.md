@@ -1,8 +1,6 @@
 # kings-core
 
-Agents and skills that work in **any project**. They carry no project paths: they read the
-project's `CLAUDE.md` for what they need and fall back to the defaults listed in the README's
-[Project conventions](https://github.com/Kings-Platform/KingsAI#project-conventions).
+Agents and skills that work in **any project**. They carry no project paths: they read the project's `CLAUDE.md` for what they need and fall back to the defaults listed in the README's [Project conventions](https://github.com/Kings-Platform/KingsAI#project-conventions).
 
 ## Components
 
