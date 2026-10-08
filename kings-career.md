@@ -86,7 +86,13 @@ The user sees **one line per link**, plus what only they can do.
 
 ### ATS playbooks
 
-One file per platform under [`skills/ats-apply/playbooks/`](https://github.com/Kings-Platform/KingsAI/tree/main/plugins/kings-career/skills/ats-apply/playbooks): what works (selectors, input technique), what breaks (autofill traps, hidden option lists, cookie banners), what stays with the user. A platform without a playbook falls back to the generic one, and the `form-filler` returns `notes` after each form; the skill folds them back into the playbook, so the next form on that platform is cheaper. The folder is the list of supported platforms.
+One file per platform under [`skills/ats-apply/playbooks/`](https://github.com/Kings-Platform/KingsAI/tree/main/plugins/kings-career/skills/ats-apply/playbooks). Each one holds:
+
+- **What works:** selectors, input technique per control
+- **What breaks:** autofill traps, hidden option lists, cookie banners
+- **What stays with the user:** account, CAPTCHA, document numbers
+
+The folder is the list of supported platforms. A platform without a playbook falls back to the generic one. After each form, the `form-filler` returns `notes` and the skill folds them back into the playbook, so the next form on that platform is cheaper.
 
 ## AI autonomy
 
