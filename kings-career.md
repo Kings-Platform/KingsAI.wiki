@@ -128,8 +128,10 @@ The named path `CAREER_PROFILE` points to the profile's index; the default is `~
 ├── facts.md       external version of who you are; an "Internal" section for what must never leak
 ├── rules.md       presentation, never-say, targeting, outreach, red flags, autonomy overrides
 ├── answers.md     the form answer bank
-├── templates/     invite / dm / email / relocation, per language, with placeholders
+├── templates/     invite / dm / email / cover letter / relocation, per language; its README maps each text to its source (a file here, or a doc elsewhere)
 └── pipeline.md    applications, outreach, queue (or a pointer to a pre-existing log)
 ```
+
+One text, one source: a candidate who keeps the texts in a doc points the templates index there, and the skills read them from it every time, with no local copy. When the source can't be read, the skill stops.
 
 The template ships in the plugin: [`profile-template/`](https://github.com/Kings-Platform/KingsAI/tree/main/plugins/kings-career/profile-template). Skills **read** it and never copy it: a rule lives in one place.
