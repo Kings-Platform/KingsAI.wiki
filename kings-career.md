@@ -100,7 +100,7 @@ The user sees **one line per link**, plus what only they can do.
 
 ### Platform guides (ATS)
 
-One guide per applicant tracking system, kept as a playbook under [`skills/ats-apply/playbooks/`](https://github.com/Kings-Platform/KingsAI/tree/main/plugins/kings-career/skills/ats-apply/playbooks): Greenhouse, Lever, Ashby, Workday, Workable, SmartRecruiters, InHire, Gupy, Zoho Recruit, SuccessFactors, Oracle Cloud, Keka, Quickin, Comeet, Google Forms, LinkedIn Easy Apply, and a generic one. Each holds:
+One guide per applicant tracking system, kept as a playbook under [`skills/ats-apply/playbooks/`](https://github.com/Kings-Platform/KingsAI/tree/main/plugins/kings-career/skills/ats-apply/playbooks): Greenhouse, Lever, Ashby, Workday, Workable, SmartRecruiters, InHire, Gupy, Zoho Recruit, SuccessFactors, Oracle Cloud, Keka, Quickin, Comeet, Personio, Google Forms, LinkedIn Easy Apply, and a generic one. Each holds:
 
 - **What works:** selectors, input technique per control
 - **What breaks:** autofill traps, hidden option lists, cookie banners
@@ -117,7 +117,7 @@ With `Pipeline format: notion` in the profile index, applications live in two No
 | Opportunities | shareable | The posting as published: company, location, country tags, model, contract, pay when published, technologies, an overview, the official contact, and the posting's **literal text** in a synced block |
 | Applications | private | What the candidate sent: date, channel, platform, language, expectation, gaps, the answers as sent, status and every dated return |
 
-`opportunity-log` runs two agents per posting. The analyst (Sonnet) gets the literal text — `fetch_posting.py` reads Greenhouse, Lever, Ashby, Gupy, Comeet, SmartRecruiters, Recruitee, Workday, Oracle HCM, amazon.jobs, LinkedIn job pages and schema.org JSON-LD pages without a browser; anything else goes through the agent's own browser tab, one browser agent at a time — decides every value and writes the opportunity page itself, so the copy stays faithful. The writer (Haiku) copies the plan into the application page. Non-browser analysts run in parallel; new select options are created once per batch by the skill, never by a writer. Status changes from `inbox-triage` and `reply-drafter` go straight onto the application page; `pipeline-keeper` keeps outreach and the queue.
+`opportunity-log` runs two agents per posting. The analyst (Sonnet) gets the literal text — `fetch_posting.py` reads Greenhouse, Lever, Ashby, Gupy, Comeet, Personio, SmartRecruiters, Recruitee, Workday, Oracle HCM, amazon.jobs, LinkedIn job pages and schema.org JSON-LD pages without a browser; anything else goes through the agent's own browser tab, one browser agent at a time — decides every value and writes the opportunity page itself, so the copy stays faithful. The writer (Haiku) copies the plan into the application page. Non-browser analysts run in parallel; new select options are created once per batch by the skill, never by a writer. Status changes from `inbox-triage` and `reply-drafter` go straight onto the application page; `pipeline-keeper` keeps outreach and the queue.
 
 ## AI autonomy
 
