@@ -17,6 +17,7 @@ Source: [`plugins/kings-career`](https://github.com/Kings-Platform/KingsAI/tree/
 - [Why](#why)
 - [Flow](#flow)
 - [Components](#components)
+- [Notion pipeline](#notion-pipeline)
 - [AI autonomy](#ai-autonomy)
 - [The profile](#the-profile)
 
@@ -68,12 +69,13 @@ flowchart TD
     R -->|ATS form| A[ats-apply skill] --> FF[form-filler agent]
     R -->|email address| E[application-email skill]
     R -->|DM me / none| O[linkedin-outreach skill]
-    FF --> K[pipeline-keeper agent]
-    E --> K
+    FF --> REC{Pipeline format}
+    E --> REC
+    REC -->|notion| OL[opportunity-log skill] --> AN[opportunity-analyst agent] --> OW[opportunity-writer agent] --> PAGES[Opportunity page + Application page]
+    REC -->|markdown| K[pipeline-keeper agent] --> ROW[One row in the pipeline]
     O --> K
     X --> K
     I -. author not connected .-> O
-    K --> ROW[One row in the pipeline]
 ```
 
 The user sees **one line per link**, plus what only they can do.
@@ -82,33 +84,47 @@ The user sees **one line per link**, plus what only they can do.
 
 | Component | Type | What it does | Stops for the user when |
 |---|---|---|---|
-| `job-intake` | ![Skill](https://img.shields.io/badge/skill-blue) | Entry point for a posting link: screen, duplicate check, fit by the rules, route, record | Red flag; seniority gap with `ask first`; a channel the user must click (Easy Apply) |
-| `ats-apply` | ![Skill](https://img.shields.io/badge/skill-blue) | Resolves every answer from the profile, hands the form to `form-filler` with the platform playbook, records | A question with no answer in the bank; a blocked platform |
+| `job-intake` | ![Skill](https://img.shields.io/badge/skill-blue) | Entry point for a posting link: screen, duplicate check (Notion or the markdown log), fit by the rules, route, record | Red flag; seniority gap with `ask first`; Easy Apply when the rules don't let the AI submit it |
+| `ats-apply` | ![Skill](https://img.shields.io/badge/skill-blue) | Resolves every answer from the profile, hands the form to `form-filler` with the platform playbook and the profile's site notes, makes the final submit click, records | A question with no answer in the bank; a blocked platform |
 | `application-email` | ![Skill](https://img.shields.io/badge/skill-blue) | Template in the posting's language, CV attached, sent through the profile's own command | Red flag |
-| `linkedin-outreach` | ![Skill](https://img.shields.io/badge/skill-blue) | Invitation with note or DM from the templates; counts the weekly budget; queues the rest | Never sends past the budget |
+| `linkedin-outreach` | ![Skill](https://img.shields.io/badge/skill-blue) | Invitation with note or DM from the templates; counts the weekly budget; queues the rest (profile visits meanwhile); withdraws old pending invitations on request | Never sends past the budget |
 | `reply-drafter` | ![Skill](https://img.shields.io/badge/skill-blue) | Reply to a recruiter in the profile's tone | Always — shown before sending |
-| `inbox-triage` | ![Skill](https://img.shields.io/badge/skill-blue) | Classifies recent email (rejection, confirmation, process, action for the user, noise); updates the pipeline | Activation links, replies |
+| `inbox-triage` | ![Skill](https://img.shields.io/badge/skill-blue) | Classifies recent email (rejection, confirmation, process, action for the user, noise); updates the application's status (Notion page or markdown row) | Activation links, replies |
 | `interview-prep` | ![Skill](https://img.shields.io/badge/skill-blue) | Topics, STAR stories with numbers, audio scripts, platform rules | Always — prepares, never performs |
+| `opportunity-log` | ![Skill](https://img.shields.io/badge/skill-blue) | Saves a posting to the Notion pipeline: the shareable opportunity page with the posting's literal text, and the private application page; batches the two agents below | A posting nobody can read (asks for the text) |
 | `job-screener` | ![Agent](https://img.shields.io/badge/agent-blueviolet) | Reads a posting or post (follows the redirect) → structured card. Read-only browser | Login walls |
-| `form-filler` | ![Agent](https://img.shields.io/badge/agent-blueviolet) | One ATS form, start to submit, from a playbook and resolved answers | Account, login, CAPTCHA, document numbers, unanswered questions |
-| `pipeline-keeper` | ![Agent](https://img.shields.io/badge/agent-blueviolet) | The only writer of the pipeline; duplicate check before adding | A Notion pipeline (not supported yet) |
+| `form-filler` | ![Agent](https://img.shields.io/badge/agent-blueviolet) | One ATS form from a playbook and resolved answers; fills, verifies and stops before the submit button (`SUBMIT: no`, the default) | Account, login, CAPTCHA, document numbers, unanswered questions |
+| `pipeline-keeper` | ![Agent](https://img.shields.io/badge/agent-blueviolet) | The only writer of the markdown pipeline: outreach, queue, and applications when the profile keeps them in markdown; duplicate check before adding | Never — an application or status event of a Notion pipeline is handed to `opportunity-log` |
+| `opportunity-analyst` | ![Agent](https://img.shields.io/badge/agent-blueviolet) | Sonnet. Fetches the posting's literal text (`fetch_posting.py`, or its own browser tab), decides every Notion value, writes the opportunity page, emits a plan file | Nothing readable (`NEEDS_TEXT`) |
+| `opportunity-writer` | ![Agent](https://img.shields.io/badge/agent-blueviolet) | Haiku. Mechanical: writes the private application page from the plan, linked to the opportunity | A failed call — reports, never works around it |
 
 ### Platform guides (ATS)
 
-One guide per applicant tracking system (Greenhouse, Lever, Workday…), kept as a playbook under [`skills/ats-apply/playbooks/`](https://github.com/Kings-Platform/KingsAI/tree/main/plugins/kings-career/skills/ats-apply/playbooks). Each one holds:
+One guide per applicant tracking system, kept as a playbook under [`skills/ats-apply/playbooks/`](https://github.com/Kings-Platform/KingsAI/tree/main/plugins/kings-career/skills/ats-apply/playbooks): Greenhouse, Lever, Ashby, Workday, Workable, SmartRecruiters, InHire, Gupy, Zoho Recruit, SuccessFactors, Oracle Cloud, Keka, Quickin, Google Forms, LinkedIn Easy Apply, and a generic one. Each holds:
 
 - **What works:** selectors, input technique per control
 - **What breaks:** autofill traps, hidden option lists, cookie banners
 - **What stays with the user:** account, CAPTCHA, document numbers
 
-The folder is the list of supported platforms. A platform without a playbook falls back to the generic one. After each form, the `form-filler` returns `notes` and the skill folds them back into the playbook, so the next form on that platform is cheaper.
+The folder is the list of supported platforms. A platform without a playbook falls back to the generic one plus the profile's **site notes**. After each form, the `form-filler` returns `notes` and the skill files them where they belong: a mechanic every tenant of an ATS shares goes to the playbook; anything specific to one site, tenant or employer goes to the profile's site notes (the `Site notes` setting in the index). A new site never needs a plugin change.
+
+## Notion pipeline
+
+With `Pipeline format: notion` in the profile index, applications live in two Notion databases the profile's Notion page describes (ids, property rules, page model):
+
+| Database | Visibility | Holds |
+|---|---|---|
+| Opportunities | shareable | The posting as published: company, location, country tags, model, contract, pay when published, technologies, an overview, the official contact, and the posting's **literal text** in a synced block |
+| Applications | private | What the candidate sent: date, channel, platform, language, expectation, gaps, the answers as sent, status and every dated return |
+
+`opportunity-log` runs two agents per posting. The analyst (Sonnet) gets the literal text — `fetch_posting.py` reads Greenhouse, Lever, Ashby, Gupy, SmartRecruiters, Recruitee, Workday, Oracle HCM, amazon.jobs, LinkedIn job pages and schema.org JSON-LD pages without a browser; anything else goes through the agent's own browser tab, one browser agent at a time — decides every value and writes the opportunity page itself, so the copy stays faithful. The writer (Haiku) copies the plan into the application page. Non-browser analysts run in parallel; new select options are created once per batch by the skill, never by a writer. Status changes from `inbox-triage` and `reply-drafter` go straight onto the application page; `pipeline-keeper` keeps outreach and the queue.
 
 ## AI autonomy
 
 | Action | Default |
 |---|---|
 | Read a posting, decide the route, record it | Automatic |
-| Submit an application (form or email) | Automatic once the profile grants it; otherwise show first |
+| Submit an application (form or email) | The agent fills and stops before the button; the final click is made in the main session — automatic once the profile grants it, otherwise shown first |
 | Invitation with the standard note | Automatic, within the weekly budget |
 | Reply to a recruiter | Draft shown first, always |
 | Create an account, log in, solve a CAPTCHA, type a document number | Always the user |
@@ -129,7 +145,9 @@ The named path `CAREER_PROFILE` points to the profile's index; the default is `~
 ├── rules.md       presentation, never-say, targeting, outreach, red flags, autonomy overrides
 ├── answers.md     the form answer bank
 ├── templates/     invite / dm / email / cover letter / relocation, per language; its README maps each text to its source (a file here, or a doc elsewhere)
-└── pipeline.md    applications, outreach, queue (or a pointer to a pre-existing log)
+├── sites.md       site notes: selectors, traps and quirks of specific job sites (any name; the index points to it)
+├── pipeline.md    outreach and queue — plus applications, unless the pipeline format is notion
+└── notion.md      with a Notion pipeline: database ids, property and mapping rules, page model, plan-file shape (the index points to it)
 ```
 
 One text, one source: a candidate who keeps the texts in a doc points the templates index there, and the skills read them from it every time, with no local copy. When the source can't be read, the skill stops.
