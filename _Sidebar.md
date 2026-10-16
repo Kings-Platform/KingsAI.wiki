@@ -2,6 +2,7 @@
 
 **Plugins**
 - [kings-core](kings-core)
+- [kings-general](kings-general)
 - [kings-swift](kings-swift)
 - [kings-career](kings-career)
 
