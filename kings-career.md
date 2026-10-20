@@ -129,7 +129,8 @@ With `Pipeline format: notion` in the profile index, applications live in two No
 | Action | Default |
 |---|---|
 | Read a posting, decide the route, record it | Automatic |
-| Submit an application (form or email) | The agent fills and stops before the button; the final click is made in the main session — automatic once the profile grants it, otherwise shown first |
+| Submit an application (form or email) | The agent fills and stops before the button; the final click is made in the main session — automatic once the profile grants it, otherwise shown first. A submit is never relayed to a running agent |
+| Diversity / EEO questions | The profile's rule; without one, "prefer not to answer" |
 | Invitation with the standard note | Automatic, within the weekly budget |
 | Reply to a recruiter | Draft shown first, always |
 | Create an account, log in, solve a CAPTCHA, type a document number | Always the user |
