@@ -5,6 +5,7 @@
 - [kings-general](kings-general)
 - [kings-swift](kings-swift)
 - [kings-career](kings-career)
+  - [Getting started](kings-career-getting-started)
 
 **Repo**
 - [README](https://github.com/Kings-Platform/KingsAI#readme)

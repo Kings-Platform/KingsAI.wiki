@@ -1,7 +1,7 @@
 # kings-career
 
 ![Claude Code](https://img.shields.io/badge/Claude_Code-D97757?logo=claude&logoColor=white)
-[![Version](https://img.shields.io/badge/version-1.0.0-orange)](https://github.com/Kings-Platform/KingsAI/releases/tag/kings-career-1.0.0)
+![Version](https://img.shields.io/badge/version-1.0.0-orange)
 
 </br>
 
@@ -25,9 +25,12 @@ Source: [`plugins/kings-career`](https://github.com/Kings-Platform/KingsAI/tree/
 
 ```bash
 claude plugin install kings-career@kingsai --scope user
+claude plugin install kings-general@kingsai --scope user   # only with a Notion pipeline (notion-manage)
 cp -r <KingsAI>/plugins/kings-career/profile-template ~/.kings-ai/career
 # fill the profile; a skill that hits an empty setting asks, it never guesses
 ```
+
+`CAREER_PROFILE` resolves through the global instructions (the README's [Named paths](https://github.com/Kings-Platform/KingsAI#named-paths)). The whole path for a newcomer, with a typical day and examples: [Getting started with kings-career](kings-career-getting-started).
 
 ### Requirements
 
@@ -36,6 +39,8 @@ cp -r <KingsAI>/plugins/kings-career/profile-template ~/.kings-ai/career
 | ![Claude in Chrome](https://img.shields.io/badge/Claude_in_Chrome-D97757?logo=claude&logoColor=white) | LinkedIn, ATS forms, reading postings | Logged in with the candidate's accounts; the agents name its tools explicitly |
 | ![Gmail connector](https://img.shields.io/badge/Gmail_connector-EA4335?logo=gmail&logoColor=white) | Inbox triage, recruiter threads | Read-only: sending never goes through it, since it can't attach the CV |
 | The [kings-general](kings-general) plugin (`notion-manage`) | Writing the Notion pipeline | The Notion agents load it before any write and check the page with its `check_markup.py` |
+| ![Notion connector](https://img.shields.io/badge/Notion_connector-000000?logo=notion&logoColor=white) | A Notion pipeline: `opportunity-log`, `process-log`, status updates | Optional — without it the pipeline is a markdown table. The agents load `kings-general:notion-manage` before writing |
+| `python3` (3.11+) and `curl` | `fetch_posting.py`, which reads a posting without the browser | — |
 | A local send-email command, e.g. [KingsScript](https://github.com/Kings-Platform/KingsScript)'s `kings mail send` | Application emails, and downloading attachments (`kings mail attachments`) | Must attach a file (the CV). The profile index names the command; email connectors can't attach |
 
 ## Why
@@ -91,6 +96,8 @@ The user sees **one line per link**, plus what only they can do.
 | `linkedin-outreach` | ![Skill](https://img.shields.io/badge/skill-blue) | Invitation with note or DM from the templates; counts the weekly budget; queues the rest (profile visits meanwhile); withdraws old pending invitations on request | Never sends past the budget |
 | `reply-drafter` | ![Skill](https://img.shields.io/badge/skill-blue) | Reply to a recruiter in the profile's tone | Always — shown before sending |
 | `inbox-triage` | ![Skill](https://img.shields.io/badge/skill-blue) | Classifies recent email (rejection, confirmation, process, action for the user, noise); updates the application's status (Notion page or markdown row) | Activation links, replies |
+| `job-sweep` | ![Skill](https://img.shields.io/badge/skill-blue) | Sweeps the profile's sources (aggregators, curated lists, talent platforms, company boards, ATS-domain search) through `source-sweeper` agents in parallel; drops what is closed, already in the pipeline or off-target; the public sources ship in a [catalog](https://github.com/Kings-Platform/KingsAI/blob/main/plugins/kings-career/skills/job-sweep/sources-catalog.md) | Never applies — the user picks, each pick goes to `job-intake` |
+| `source-check` | ![Skill](https://img.shields.io/badge/skill-blue) | Validates a job source before it enters the sweep (and re-validates the ones on the browser): API or feed first, plain HTML next, the browser last; records the tested method through the profile's sources command | A login, a paywall, a challenge |
 | `interview-prep` | ![Skill](https://img.shields.io/badge/skill-blue) | Topics, STAR stories with numbers, audio scripts, platform rules | Always — prepares, never performs |
 | `blind-review` | ![Skill](https://img.shields.io/badge/skill-blue) | A recruiter's cold read of the LinkedIn profile, the CV and the outreach messages (connection note, DM, reply, application email — templates included, placeholders filled as a real send) against the target role; reconciles each finding with the facts (real problem, true but not shown, misread, not a fit) into one plan by impact | Never edits the profile — the plan goes to the user |
 | `job-sweep` | ![Skill](https://img.shields.io/badge/skill-blue) | Sweeps the profile's job sources (aggregators, curated lists, talent platforms, company boards, ATS-domain searches) through `source-sweeper` agents in parallel, drops what is closed or already in the pipeline, reports the new roles; the public sources ship in a catalog | Sources behind a login; the user picks what to apply to |
@@ -110,7 +117,7 @@ The user sees **one line per link**, plus what only they can do.
 
 ### Platform guides (ATS)
 
-One guide per applicant tracking system, kept as a playbook under [`skills/ats-apply/playbooks/`](https://github.com/Kings-Platform/KingsAI/tree/main/plugins/kings-career/skills/ats-apply/playbooks): Greenhouse, Lever, Ashby, Workday, Workable, SmartRecruiters, InHire, Gupy, Zoho Recruit, SuccessFactors, Oracle Cloud, Keka, Quickin, Comeet, Personio, Homerun, Google Forms, LinkedIn Easy Apply, and a generic one. Each holds:
+One guide per applicant tracking system, kept as a playbook under [`skills/ats-apply/playbooks/`](https://github.com/Kings-Platform/KingsAI/tree/main/plugins/kings-career/skills/ats-apply/playbooks): Greenhouse, Lever, Ashby, Workday, Workable, SmartRecruiters, InHire, Gupy, Zoho Recruit, Tracker RMS, SuccessFactors, Oracle Cloud, Keka, Cornerstone, Comeet, Personio, Quickin, Phenom, iCIMS, Eightfold, Homerun, People (KSA), Wellfound, Google Forms, LinkedIn Easy Apply, and a generic one. Each holds:
 
 - **What works:** selectors, input technique per control
 - **What breaks:** autofill traps, hidden option lists, cookie banners
@@ -155,6 +162,7 @@ The named path `CAREER_PROFILE` points to the profile's index; the default is `~
 ├── facts.md       external version of who you are; an "Internal" section for what must never leak
 ├── rules.md       presentation, never-say, targeting, outreach, red flags, autonomy overrides
 ├── answers.md     the form answer bank
+├── sources.md     job sources to sweep: search terms, frequency, catalog sources in use, your own boards
 ├── templates/     invite / dm / email / cover letter / relocation, per language; its README maps each text to its source (a file here, or a doc elsewhere)
 ├── sites.md       site notes: selectors, traps and quirks of specific job sites (any name; the index points to it)
 ├── pipeline.md    outreach and queue — plus applications, unless the pipeline format is notion
