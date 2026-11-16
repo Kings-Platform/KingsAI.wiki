@@ -6,6 +6,7 @@
 - [kings-swift](kings-swift)
 - [kings-career](kings-career)
   - [Getting started](kings-career-getting-started)
+  - [Review your CV and LinkedIn](blind-review)
 
 **Repo**
 - [README](https://github.com/Kings-Platform/KingsAI#readme)

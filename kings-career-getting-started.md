@@ -30,7 +30,7 @@ Source: [`plugins/kings-career`](https://github.com/Kings-Platform/KingsAI/tree/
 | Gmail connector (claude.ai), read-only | `inbox-triage`, and the mail threads `process-log` reads | For inbox triage and processes |
 | A local command that sends an email **with an attachment** | `application-email` — the CV goes attached. [KingsScript](https://github.com/Kings-Platform/KingsScript)'s `kings mail send` is one; any script works | For email applications |
 | Notion connector (claude.ai) | A Notion pipeline: `opportunity-log`, `process-log` | Optional — the default pipeline is a markdown file |
-| `python3` (3.11+) and `curl` | `fetch_posting.py`, which reads postings without a browser | For `opportunity-log` |
+| `python3` (3.11+) and `curl` | `fetch_posting.py` (reads postings without a browser), API sweeps, the CV match and build scripts your profile may name | Optional — without it the browser reads the postings and the CV goes as it is |
 | Your **profile** folder, found through the named path `CAREER_PROFILE` | Your facts, rules, answers, texts, sources and pipeline | Yes |
 
 > [!IMPORTANT]
@@ -98,7 +98,7 @@ flowchart TD
     SW[job-sweep: new roles from your sources] --> PICK{You pick}
     LINK[A link someone shared] --> IN
     PICK --> IN[job-intake: screen, duplicate check, fit]
-    IN -->|ATS form| ATS[ats-apply]
+    IN -->|ATS form| ATS[ats-apply: tailored CV, then the form]
     IN -->|email address| EM[application-email]
     IN -->|DM me / no channel| LO[linkedin-outreach]
     IN -->|rule says skip| X[discard, with the reason]
@@ -114,7 +114,7 @@ flowchart TD
 |---|---|---|---|
 | Morning | "run the job search" | `job-sweep` → `source-sweeper` agents, in parallel | New and relevant roles, the doubtful ones, what's already in the pipeline, sources that failed |
 | You pick roles | paste the links, "apply to these" | `job-intake` → `job-screener`, then the route | One line per link: `sent via X`, `pending: Y` or `discarded: Z` |
-| A form | (routed) | `ats-apply` → `form-filler` fills; the final click is made in the main session | The confirmation, and the free-text answers written in your name |
+| A form | (routed) | `ats-apply`: with a CV match command in the profile, the CV is tailored first (`cv-tailor` → `cv-match-reviewer`); then `form-filler` fills and the final click is made in the main session | The confirmation, the CV that went, and the free-text answers written in your name |
 | A recruiter address | (routed) | `application-email` with your template and the CV attached | The message id |
 | A "DM me" post | (routed) | `linkedin-outreach`: an invitation with your note, within the weekly budget; the rest is queued | Sent / queued / skipped |
 | After applying | (automatic) | `opportunity-log` (Notion) or `pipeline-keeper` (markdown) | The pipeline entry |
@@ -124,6 +124,7 @@ flowchart TD
 | A test or interview ahead | "I have a test on HackerRank" | `interview-prep` | Topics (strong / review / gap), STAR stories, a script for timed answers, the platform's rules |
 | Now and then | "review my LinkedIn", "review my templates" | `blind-review` → `blind-reviewer` (Opus) | A cold recruiter read and one plan of fixes, never applied alone |
 | A new job site | "add this source" | `source-check` → `source-validator` | How to read it: API, HTML or browser — tested |
+| More sources | "find new sources" | `source-discovery` → `linkedin-reader`, then `source-check` | Companies your recruiters worked at, deduped, each with its careers page validated |
 
 The output is short on purpose: one line per posting, then, separately, what only you can do.
 
@@ -138,8 +139,8 @@ Every posting read through a browser costs an agent, a tab and minutes; through 
 
 | Model | Agents | Why |
 |---|---|---|
-| Haiku | `opportunity-writer`, `history-keeper`, `pipeline-keeper` | Mechanical: write what they're given |
-| Sonnet | `job-screener`, `source-sweeper`, `source-validator`, `opportunity-analyst`, `process-analyst` | Read and decide |
+| Haiku | `opportunity-writer`, `history-keeper`, `pipeline-keeper`, `cv-match-reviewer` | Mechanical: write what they're given |
+| Sonnet | `job-screener`, `source-sweeper`, `source-validator`, `linkedin-reader`, `cv-tailor`, `opportunity-analyst`, `process-analyst` | Read and decide |
 | Opus | `blind-reviewer` | Judgment with no context |
 | The session's | `form-filler` | Inherits |
 

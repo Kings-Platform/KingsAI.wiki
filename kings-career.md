@@ -13,6 +13,8 @@ Source: [`plugins/kings-career`](https://github.com/Kings-Platform/KingsAI/tree/
 
 #### Index
 
+- [How it works](#how-it-works)
+- [What it needs, and what's optional](#what-it-needs-and-whats-optional)
 - [Setup](#setup)
 - [Why](#why)
 - [Flow](#flow)
@@ -20,6 +22,36 @@ Source: [`plugins/kings-career`](https://github.com/Kings-Platform/KingsAI/tree/
 - [Notion pipeline](#notion-pipeline)
 - [AI autonomy](#ai-autonomy)
 - [The profile](#the-profile)
+
+## How it works
+
+You talk to Claude Code in plain words ("look at this role", "run the job search", "any news in my inbox?"); each request lands on a **skill**, which holds the order of the work and hands the heavy or risky parts to **agents** with few tools and a fixed output. Together they cover the whole loop of a job search:
+
+| Process | What happens | Main pieces |
+|---|---|---|
+| **Find roles** | Your job sources (aggregators, curated lists, company boards, ATS searches) are swept on a schedule; closed, duplicate and off-target roles are dropped; new sources are found through the recruiters in your network and validated before they enter the sweep | `job-sweep`, `source-check`, `source-discovery` |
+| **Screen a posting** | A link becomes a structured card (company, role, location, requirements, pay, channel, red flags), checked against what you already applied to and against your rules | `job-intake`, `job-screener` |
+| **Apply** | Through the posting's form (one playbook per ATS) or by email; the CV can be tailored to the posting first, using only facts you already have | `ats-apply`, `form-filler`, `cv-tailor`, `application-email` |
+| **Reach out** | Connection invitations with a note and DMs from your templates, within a weekly budget | `linkedin-outreach` |
+| **Follow up** | Recruiter replies drafted for your approval; the inbox sorted into rejections, confirmations, interviews and actions for you; each selection process kept up to date | `reply-drafter`, `inbox-triage`, `process-log` |
+| **Prepare and improve** | Interview topics, stories and scripts; a cold recruiter read of your CV, LinkedIn and messages | `interview-prep`, `blind-review` |
+| **Record** | Every action leaves a row (or a page) in your pipeline, so nothing depends on the conversation's memory | `pipeline-keeper`, `opportunity-log` |
+
+What you decide stays with you: anything a person must say or sign, accounts, CAPTCHAs, tests and interviews ([AI autonomy](#ai-autonomy)).
+
+## What it needs, and what's optional
+
+The core is small: the plugin, a browser and a folder of markdown files. Everything else is an integration you add when it pays off — skip it and the plugin keeps working, only that part changes.
+
+| Piece | Status | Why it's used | Without it |
+|---|---|---|---|
+| [Claude Code](https://code.claude.com) + the `kings-career` plugin | **Core** | Runs the skills and agents | — |
+| ![Claude in Chrome](https://img.shields.io/badge/Claude_in_Chrome-D97757?logo=claude&logoColor=white), logged in to LinkedIn and your job sites | **Core** | LinkedIn (invitations, DMs, reading profiles), ATS forms, postings that need a browser | Only the browser-free parts work: API sources, drafts, prep |
+| Your **profile** folder (`CAREER_PROFILE`) | **Core** | Your facts, rules, answers, texts, sources and pipeline — the plugin holds procedures, never your data | Only `blind-review` runs, with everything given in the chat |
+| ![Notion connector](https://img.shields.io/badge/Notion_connector-000000?logo=notion&logoColor=white) + the [kings-general](kings-general) plugin | Optional | A richer pipeline: shareable opportunity pages with the posting's text, private application pages, one page per selection process | The pipeline is a markdown table in the profile (the default); `opportunity-log` and `process-log` are skipped |
+| ![Gmail connector](https://img.shields.io/badge/Gmail_connector-EA4335?logo=gmail&logoColor=white), read-only | Optional | Inbox triage, recruiter threads for `process-log` | You tell Claude what arrived |
+| A local send-email command that attaches a file (e.g. [KingsScript](https://github.com/Kings-Platform/KingsScript)'s `kings mail send`) | Optional | Email applications with the CV attached — email connectors can't attach | No email applications; forms and LinkedIn still work |
+| `python3` (3.11+) and `curl` | Optional | `fetch_posting.py` (reads postings without the browser), API-based sweeps, the CV match and build scripts your profile may name | The browser reads the postings; the CV is sent as it is |
 
 ## Setup
 
@@ -31,17 +63,6 @@ cp -r <KingsAI>/plugins/kings-career/profile-template ~/.kings-ai/career
 ```
 
 `CAREER_PROFILE` resolves through the global instructions (the README's [Named paths](https://github.com/Kings-Platform/KingsAI#named-paths)). The whole path for a newcomer, with a typical day and examples: [Getting started with kings-career](kings-career-getting-started).
-
-### Requirements
-
-| Requirement | Used for | Notes |
-|---|---|---|
-| ![Claude in Chrome](https://img.shields.io/badge/Claude_in_Chrome-D97757?logo=claude&logoColor=white) | LinkedIn, ATS forms, reading postings | Logged in with the candidate's accounts; the agents name its tools explicitly |
-| ![Gmail connector](https://img.shields.io/badge/Gmail_connector-EA4335?logo=gmail&logoColor=white) | Inbox triage, recruiter threads | Read-only: sending never goes through it, since it can't attach the CV |
-| The [kings-general](kings-general) plugin (`notion-manage`) | Writing the Notion pipeline | The Notion agents load it before any write and check the page with its `check_markup.py` |
-| ![Notion connector](https://img.shields.io/badge/Notion_connector-000000?logo=notion&logoColor=white) | A Notion pipeline: `opportunity-log`, `process-log`, status updates | Optional — without it the pipeline is a markdown table. The agents load `kings-general:notion-manage` before writing |
-| `python3` (3.11+) and `curl` | `fetch_posting.py`, which reads a posting without the browser | — |
-| A local send-email command, e.g. [KingsScript](https://github.com/Kings-Platform/KingsScript)'s `kings mail send` | Application emails, and downloading attachments (`kings mail attachments`) | Must attach a file (the CV). The profile index names the command; email connectors can't attach |
 
 ## Why
 
@@ -91,24 +112,26 @@ The user sees **one line per link**, plus what only they can do.
 | Component | Type | What it does | Stops for the user when |
 |---|---|---|---|
 | `job-intake` | ![Skill](https://img.shields.io/badge/skill-blue) | Entry point for a posting link: screen, duplicate check (Notion or the markdown log), fit by the rules, route, record | Red flag; seniority gap with `ask first`; Easy Apply when the rules don't let the AI submit it |
-| `ats-apply` | ![Skill](https://img.shields.io/badge/skill-blue) | Resolves every answer from the profile, hands the form to `form-filler` with the platform playbook and the profile's site notes, makes the final submit click, records | A question with no answer in the bank; a blocked platform |
+| `ats-apply` | ![Skill](https://img.shields.io/badge/skill-blue) | Resolves every answer from the profile; tailors the CV to the posting when the profile names a CV match command (`cv-tailor`, then `cv-match-reviewer`); hands the form to `form-filler` with the platform playbook and the profile's site notes, makes the final submit click, records | A question with no answer in the bank; a blocked platform |
 | `application-email` | ![Skill](https://img.shields.io/badge/skill-blue) | Template in the posting's language; lines the template marks as dynamic (e.g. the stack) get the posting's required skills the facts support; CV attached, sent through the profile's own command | Red flag |
 | `linkedin-outreach` | ![Skill](https://img.shields.io/badge/skill-blue) | Invitation with note or DM from the templates; counts the weekly budget; queues the rest (profile visits meanwhile); withdraws old pending invitations on request | Never sends past the budget |
 | `reply-drafter` | ![Skill](https://img.shields.io/badge/skill-blue) | Reply to a recruiter in the profile's tone | Always — shown before sending |
 | `inbox-triage` | ![Skill](https://img.shields.io/badge/skill-blue) | Classifies recent email (rejection, confirmation, process, action for the user, noise); updates the application's status (Notion page or markdown row) | Activation links, replies |
 | `job-sweep` | ![Skill](https://img.shields.io/badge/skill-blue) | Sweeps the profile's sources (aggregators, curated lists, talent platforms, company boards, ATS-domain search) through `source-sweeper` agents in parallel; drops what is closed, already in the pipeline or off-target; the public sources ship in a [catalog](https://github.com/Kings-Platform/KingsAI/blob/main/plugins/kings-career/skills/job-sweep/sources-catalog.md) | Never applies — the user picks, each pick goes to `job-intake` |
 | `source-check` | ![Skill](https://img.shields.io/badge/skill-blue) | Validates a job source before it enters the sweep (and re-validates the ones on the browser): API or feed first, plain HTML next, the browser last; records the tested method through the profile's sources command | A login, a paywall, a challenge |
+| `source-discovery` | ![Skill](https://img.shields.io/badge/skill-blue) | Finds new sources through the recruiters in your LinkedIn network: every company they worked at, deduped against a log and the sources page, website read, then handed to `source-check` | Stops at the first LinkedIn warning |
 | `interview-prep` | ![Skill](https://img.shields.io/badge/skill-blue) | Topics, STAR stories with numbers, audio scripts, platform rules | Always — prepares, never performs |
-| `blind-review` | ![Skill](https://img.shields.io/badge/skill-blue) | A recruiter's cold read of the LinkedIn profile, the CV and the outreach messages (connection note, DM, reply, application email — templates included, placeholders filled as a real send) against the target role; reconciles each finding with the facts (real problem, true but not shown, misread, not a fit) into one plan by impact | Never edits the profile — the plan goes to the user |
-| `job-sweep` | ![Skill](https://img.shields.io/badge/skill-blue) | Sweeps the profile's job sources (aggregators, curated lists, talent platforms, company boards, ATS-domain searches) through `source-sweeper` agents in parallel, drops what is closed or already in the pipeline, reports the new roles; the public sources ship in a catalog | Sources behind a login; the user picks what to apply to |
-| `source-check` | ![Skill](https://img.shields.io/badge/skill-blue) | Validates a job source before it enters the sweep, and re-validates the ones on the browser: API or feed first, plain HTML next, the browser last; records the source with the tested method through the profile's sources command. `job-intake` hands it boards that aren't sources yet; `job-sweep`, the sources it couldn't read | A login, a paywall, a test the auto mode blocked |
+| `blind-review` | ![Skill](https://img.shields.io/badge/skill-blue) | A recruiter's cold read of the LinkedIn profile, the CV and the outreach messages (connection note, DM, reply, application email — templates included, placeholders filled as a real send) against the target role; reconciles each finding with the facts (real problem, true but not shown, misread, not a fit) into one plan by impact. Also runs without a profile ([guide](blind-review)) | Never edits the profile — the plan goes to the user |
 | `opportunity-log` | ![Skill](https://img.shields.io/badge/skill-blue) | Saves a posting to the Notion pipeline: the shareable opportunity page with the posting's literal text, and the private application page; batches the two agents below | A posting nobody can read (asks for the text) |
 | `process-log` | ![Skill](https://img.shields.io/badge/skill-blue) | Keeps each selection process page in the Notion processes database true: creates it when an interview is scheduled, then reads the meeting transcript and the recruiter's mail to update phase, money, contract, overview, contacts and history; runs the two agents below per process | Mail is read-only — never sends or drafts |
 | `job-screener` | ![Agent](https://img.shields.io/badge/agent-blueviolet) | Reads a posting or post (follows the redirect) → structured card. Tries `WebFetch` first; the browser only when that comes back empty or behind a login, in a tab it creates, checks and closes itself (other agents run in parallel) | Login walls |
 | `blind-reviewer` | ![Agent](https://img.shields.io/badge/agent-blueviolet) | Opus. Reviews one profile, CV or message as a stranger recruiter would: gets only the role, the artifact (for a message, also the channel and what the recipient has in hand), the report language and the output path — no facts, no history, no earlier reviews. Ignores owner-only UI when the browser is logged in as the owner | Owner-only view: the rendered language may differ from a stranger's |
 | `source-sweeper` | ![Agent](https://img.shields.io/badge/agent-blueviolet) | Sonnet. One group of sources: reads each list the cheapest way that works, confirms every role is open, applies the targeting, returns cards | Never — reports a source it couldn't read |
 | `source-validator` | ![Agent](https://img.shields.io/badge/agent-blueviolet) | Sonnet. One source: climbs ATS API → feed or data in the page → plain HTML → the page's own calls (own tab), tests the method with curl and counts it against the page | Never — gets around no login, challenge or paywall |
+| `linkedin-reader` | ![Agent](https://img.shields.io/badge/agent-blueviolet) | Sonnet. Read-only LinkedIn pages for `source-discovery`: recruiter connections, every employer of a recruiter, a company's About page | Never clicks Connect, Follow or Message; stops at the first LinkedIn warning |
 | `form-filler` | ![Agent](https://img.shields.io/badge/agent-blueviolet) | One ATS form from a playbook and resolved answers; fills, verifies and stops before the submit button (`SUBMIT: no`, the default) | Account, login, CAPTCHA, document numbers, unanswered questions |
+| `cv-tailor` | ![Agent](https://img.shields.io/badge/agent-blueviolet) | Sonnet. Tailors the CV to one posting from the base CV's keyword report: rewrites only the blocks the profile allows, with facts already in the master CV or the facts file; builds the PDF and checks it again | Never sends anything |
+| `cv-match-reviewer` | ![Agent](https://img.shields.io/badge/agent-blueviolet) | Haiku. Final check of a tailored CV: each missing or near term → add (where, which fact), ignore (context only) or honest gap | Read-only on the CV |
 | `pipeline-keeper` | ![Agent](https://img.shields.io/badge/agent-blueviolet) | The only writer of the markdown pipeline: outreach, queue, and applications when the profile keeps them in markdown; duplicate check before adding | Never — an application or status event of a Notion pipeline is handed to `opportunity-log` |
 | `opportunity-analyst` | ![Agent](https://img.shields.io/badge/agent-blueviolet) | Sonnet. Fetches the posting's literal text (`fetch_posting.py`, or its own browser tab), decides every Notion value, writes the opportunity page, emits a plan file | Nothing readable (`NEEDS_TEXT`) |
 | `opportunity-writer` | ![Agent](https://img.shields.io/badge/agent-blueviolet) | Haiku. Mechanical: writes the private application page from the plan, linked to the opportunity | A failed call — reports, never works around it |
