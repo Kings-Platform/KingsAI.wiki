@@ -122,7 +122,7 @@ flowchart TD
 | A recruiter replied | "X replied, prepare an answer" | `reply-drafter` | A draft — sent only after you approve it |
 | An interview was booked | "interview scheduled with X" | `process-log` (Notion) | The process page, kept true after each interview and email |
 | A test or interview ahead | "I have a test on HackerRank" | `interview-prep` | Topics (strong / review / gap), STAR stories, a script for timed answers, the platform's rules |
-| Now and then | "review my LinkedIn", "review my templates" | `blind-review` → `blind-reviewer` (Opus) | A cold recruiter read and one plan of fixes, never applied alone |
+| Now and then | "review my LinkedIn", "review my templates" | `blind-review` → `blind-reviewer` (Opus), then `profile-coach` (Opus) | A cold recruiter read, then a scored plan of fixes with ready-to-paste text, never applied alone |
 | A new job site | "add this source" | `source-check` → `source-validator` | How to read it: API, HTML or browser — tested |
 | More sources | "find new sources" | `source-discovery` → `linkedin-reader`, then `source-check` | Companies your recruiters worked at, deduped, each with its careers page validated |
 
@@ -142,6 +142,7 @@ Every posting read through a browser costs an agent, a tab and minutes; through 
 | Haiku | `opportunity-writer`, `history-keeper`, `pipeline-keeper`, `cv-match-reviewer` | Mechanical: write what they're given |
 | Sonnet | `job-screener`, `source-sweeper`, `source-validator`, `linkedin-reader`, `cv-tailor`, `opportunity-analyst`, `process-analyst` | Read and decide |
 | Opus | `blind-reviewer` | Judgment with no context |
+| Opus | `profile-coach` | Rewrites that must stay true to the facts |
 | The session's | `form-filler` | Inherits |
 
 - **Skills hold the order, the profile holds the rules.** A rule changes in one place, your profile; no skill keeps a copy.
