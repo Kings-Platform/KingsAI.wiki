@@ -28,7 +28,7 @@ Source: [`plugins/kings-career`](https://github.com/Kings-Platform/KingsAI/tree/
 | The `kings-general` plugin | Its `notion-manage` skill, which every Notion-writing agent loads. Its API path and markup checker use the `ntn` CLI; the connector alone covers what `kings-career` writes | Only with a Notion pipeline |
 | The Claude in Chrome extension, logged in to LinkedIn and to the job sites you use | Reading postings that need a browser, ATS forms, LinkedIn invitations and DMs | Yes — it's the only browser tool the agents name |
 | Gmail connector (claude.ai), read-only | `inbox-triage`, and the mail threads `process-log` reads | For inbox triage and processes |
-| A local command that sends an email **with an attachment** | `application-email` — the CV goes attached. [KingsScript](https://github.com/Kings-Platform/KingsScript)'s `kings mail send` is one; any script works | For email applications |
+| A local command that sends an email **with an attachment** | `application-email` — the CV goes attached. [KingsScript](https://github.com/Kings-Platform/KingsScript)'s `kings mail send` is one; any script works | Optional — without one, `application-email` hands you the ready message to send yourself |
 | Notion connector (claude.ai) | A Notion pipeline: `opportunity-log`, `process-log` | Optional — the default pipeline is a markdown file |
 | `python3` (3.11+) and `curl` | `fetch_posting.py` (reads postings without a browser), API sweeps, the CV match and build scripts your profile may name | Optional — without it the browser reads the postings and the CV goes as it is |
 | Your **profile** folder, found through the named path `CAREER_PROFILE` | Your facts, rules, answers, texts, sources and pipeline | Yes |
@@ -42,7 +42,7 @@ Given only this page, set the plugin up **with** the user, one step at a time. B
 
 1. **Confirm the basics:** Claude Code installed; the Claude in Chrome extension installed and logged in to LinkedIn and the job sites the user uses. Without the extension, only the parts with no browser work (sweeping API sources, drafting, prep).
 2. **Ask where the pipeline should live:** a markdown file (default, nothing else to install) or Notion (needs the connector, the `kings-general` plugin and three databases). Don't assume Notion.
-3. **Ask about email:** read-only access through the Gmail connector, and whether there's a local command that sends an email with an attachment. No command → no email applications; everything else still works.
+3. **Ask about email:** read-only access through the Gmail connector, and whether there's a local command that sends an email with an attachment. No command → `application-email` prepares the message and you send it.
 4. **Install** the plugins the answers call for ([step 1](#setup-step-by-step)).
 5. **Create the profile** from the template and point `CAREER_PROFILE` at it — ask whether the user wants the repo's global instructions or one line in their own `CLAUDE.md` (step 3 below). Never overwrite an existing `CLAUDE.md` without saying so.
 6. **Fill the profile with the user**, page by page. Ask; never invent a fact, a salary, an answer or a text. Leave empty what they don't know yet: the skills ask when they hit it.
@@ -58,6 +58,8 @@ claude plugin marketplace add Kings-Platform/KingsAI
 claude plugin install kings-career@kingsai --scope user
 claude plugin install kings-general@kingsai --scope user   # only with a Notion pipeline
 ```
+
+To get new versions by itself: `/plugin` → Marketplaces → kingsai → Enable auto-update.
 
 **2. Create your profile** from the template that ships in the plugin. The default location is `~/.kings-ai/career/`:
 
@@ -80,12 +82,12 @@ The profile is private: it holds your personal data. Never commit it to a public
 |---|---|---|
 | `README.md` | The index and its settings: languages, target roles, CV paths, the send-email command, the pipeline format, the weekly invitation budget, the sources page | All of it |
 | `facts.md` | The external version of you: identity, experience, education, stories with numbers; an "Internal" section for what must never leak | Identity, experience, summary |
-| `rules.md` | Presentation, never-say, targeting (what to apply to, what to skip), outreach, red flags, autonomy overrides | Targeting and red flags |
+| `rules.md` | Presentation, never-say, targeting (what to apply to, what to skip), outreach (LinkedIn plan, invitation rules), applications (Easy Apply, tailored CV, cover letter), red flags, autonomy overrides | Targeting and red flags |
 | `answers.md` | The form answer bank: salary per context, work authorization, relocation, notice, degree, EEO | Before the first form |
 | `templates/` | Your approved texts — `invite`, `dm`, `email`, `cover-letter`, `relocation` — per language; its README says where each one lives (a file here, or a doc elsewhere) | Before the first outreach or email |
-| `sources.md` | Search terms, frequency, the [catalog](https://github.com/Kings-Platform/KingsAI/blob/main/plugins/kings-career/skills/job-sweep/sources-catalog.md) sources you use, your own boards, companies to watch | Before the first sweep |
+| `sources.md` | Search terms, the target rule (which titles count), freshness, frequency, the [catalog](https://github.com/Kings-Platform/KingsAI/blob/main/plugins/kings-career/skills/job-sweep/sources-catalog.md) sources you use, your own boards, companies to watch | Before the first sweep |
 | `pipeline.md` | Outreach and queue — and applications too, with a markdown pipeline | Empty is fine |
-| `notion.md` | Only with `Pipeline format: notion`: database ids, property rules, page model | When you choose Notion |
+| `notion.md` | Only with `Pipeline format: notion`: database ids, the **Names** table (your property and section names — the agents read every name from it), property rules, page model, processes | When you choose Notion |
 
 **5. Pick the pipeline format** in the index: a markdown table (the default — nothing to install) or `notion` ([both examples below](#example-a-notion-pipeline)).
 
@@ -212,8 +214,6 @@ With markdown there are no opportunity or process pages: `opportunity-log` and `
 ## Not finished yet
 
 - **`fetch_posting.py`** reads Greenhouse, Lever, Ashby, Gupy, Comeet, Personio, SmartRecruiters, Recruitee, Workday, Oracle HCM, Eightfold, JazzHR, Himalayas, amazon.jobs, LinkedIn job pages and schema.org JSON-LD pages. Anything else — Workable, iCIMS, Jobvite, PeopleForce, InHire, Zoho Recruit, SuccessFactors, Cornerstone… — goes through the browser.
-- **Some texts are still in Portuguese:** the Notion section and property names the `opportunity-analyst` writes, the "posting closed" note of `fetch_posting.py`, the access values of `source-check`, and the LinkedIn Easy Apply playbook's button labels (it expects LinkedIn in Portuguese).
-- **`source-check`** records sources through a "sources command" the profile names; the template ships none, and without it the skill stops.
-- **Processes in Notion:** `process-log` reads a processes section in the profile's `notion.md` (page model, meetings and contacts databases) that the template doesn't have yet.
+- **The LinkedIn Easy Apply playbook** expects LinkedIn in Portuguese (its button labels).
 - **Card mode** of `source-sweeper` and `opportunity-analyst` is used by a sweep that writes pages through an external script, not shipped here.
 - **Releases:** the plugin has no version yet; each commit is an update.

@@ -151,7 +151,7 @@ The folder is the list of supported platforms. A platform without a playbook fal
 
 ## Notion pipeline
 
-With `Pipeline format: notion` in the profile index, applications live in two Notion databases the profile's Notion page describes (ids, property rules, page model):
+With `Pipeline format: notion` in the profile index, applications live in two Notion databases the profile's Notion page describes (ids, property rules, page model). Its **Names** table maps each role to your own property and section names, in any language — the agents never assume a name:
 
 | Database | Visibility | Holds |
 |---|---|---|
