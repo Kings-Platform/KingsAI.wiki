@@ -107,6 +107,7 @@ flowchart TD
     ATS --> REC[Record: opportunity-log or pipeline-keeper]
     EM --> REC
     LO --> REC
+    SW -->|roles that fit, when the profile keeps an Application queue| JA[job-apply: applies on its own, reports what needs you]
     MAIL[inbox-triage: what came in] --> ST[Status updated]
     MAIL -->|a recruiter wrote| RD[reply-drafter: draft, you approve]
     MAIL -->|interview or test| PL[process-log + interview-prep]
@@ -116,6 +117,7 @@ flowchart TD
 |---|---|---|---|
 | Morning | "run the job search" | `job-sweep` → `source-sweeper` agents, in parallel | New and relevant roles, the doubtful ones, what's already in the pipeline, sources that failed |
 | You pick roles | paste the links, "apply to these" | `job-intake` → `job-screener`, then the route | One line per link: `sent via X`, `pending: Y` or `discarded: Z` |
+| After a sweep (optional) | nothing — or "apply to the sweep's roles" | `job-apply` over the profile's Application queue, one role at a time | Sent, waiting for you (approve-first company, new answer, video — tab open), blocked (login, account, CAPTCHA — tab open), not applied |
 | A form | (routed) | `ats-apply`: with a CV match command in the profile, the CV is tailored first (`cv-tailor` → `cv-match-reviewer`); then `form-filler` fills and the final click is made in the main session | The confirmation, the CV that went, and the free-text answers written in your name |
 | A recruiter address | (routed) | `application-email` with your template and the CV attached | The message id |
 | A "DM me" post | (routed) | `linkedin-outreach`: an invitation with your note, within the weekly budget; the rest is queued | Sent / queued / skipped |

@@ -31,7 +31,7 @@ You talk to Claude Code in plain words ("look at this role", "run the job search
 |---|---|---|
 | **Find roles** | Your job sources (aggregators, curated lists, company boards, ATS searches) are swept on a schedule; closed, duplicate and off-target roles are dropped; new sources are found through the recruiters in your network and validated before they enter the sweep | `job-sweep`, `source-check`, `source-discovery` |
 | **Screen a posting** | A link becomes a structured card (company, role, location, requirements, pay, channel, red flags), checked against what you already applied to and against your rules | `job-intake`, `job-screener` |
-| **Apply** | Through the posting's form (one playbook per ATS) or by email; the CV can be tailored to the posting first, using only facts you already have | `ats-apply`, `form-filler`, `cv-tailor`, `application-email` |
+| **Apply** | Through the posting's form (one playbook per ATS) or by email; the CV can be tailored to the posting first, using only facts you already have. A sweep can hand the roles that fit to an application run of its own, which applies to each and leaves only what needs you | `ats-apply`, `form-filler`, `cv-tailor`, `application-email`, `job-apply` |
 | **Reach out** | Connection invitations with a note and DMs from your templates, within a weekly budget | `linkedin-outreach` |
 | **Follow up** | Recruiter replies drafted for your approval; the inbox sorted into rejections, confirmations, interviews and actions for you; each selection process kept up to date | `reply-drafter`, `inbox-triage`, `process-log` |
 | **Prepare and improve** | Interview topics, stories and scripts; a cold recruiter read of your CV, LinkedIn and messages | `interview-prep`, `blind-review` |
@@ -105,6 +105,24 @@ flowchart TD
     I -. author not connected .-> O
 ```
 
+After a sweep, the same routes run unattended:
+
+```mermaid
+flowchart TD
+    SW[job-sweep] --> T{Roles that fit?}
+    T -->|none| END[Sweep report only]
+    T -->|some| Q[Application queue: one file per run]
+    Q --> JA[job-apply: own run, own report]
+    JA --> CHK{Already applied / excluded / closed?}
+    CHK -->|yes| NA[Not applied, with the reason]
+    CHK -->|no| RT[Route: ats-apply, application-email, linkedin-outreach]
+    RT -->|nothing missing| SENT[Sent, recorded]
+    RT -->|approve-first, new answer, video| WAIT[Waiting for you: tab open]
+    RT -->|login, account, CAPTCHA| BLK[Blocked: tab open, what to do]
+```
+
+The sweep and the application are separate runs on purpose: each has its own report, and a sweep that found nothing to apply to ends there. What starts the second run is the scheduler's business — with [KingsScript](https://github.com/Kings-Platform/KingsScript), an on-demand job (`kings schedule add --on-demand --no-retry`) that the sweep's after-finish hook starts with `kings schedule trigger`. The application run is never retried automatically: a retry could send twice.
+
 The user sees **one line per link**, plus what only they can do.
 
 ## Components
@@ -117,7 +135,8 @@ The user sees **one line per link**, plus what only they can do.
 | `linkedin-outreach` | ![Skill](https://img.shields.io/badge/skill-blue) | Invitation with note or DM from the templates; counts the weekly budget; queues the rest (profile visits meanwhile); withdraws old pending invitations on request | Never sends past the budget |
 | `reply-drafter` | ![Skill](https://img.shields.io/badge/skill-blue) | Reply to a recruiter in the profile's tone | Always — shown before sending |
 | `inbox-triage` | ![Skill](https://img.shields.io/badge/skill-blue) | Classifies recent email (rejection, confirmation, process, action for the user, noise); updates the application's status (Notion page or markdown row) | Activation links, replies |
-| `job-sweep` | ![Skill](https://img.shields.io/badge/skill-blue) | Sweeps the profile's sources (aggregators, curated lists, talent platforms, company boards, ATS-domain search) through `source-sweeper` agents in parallel; drops what is closed, already in the pipeline or off-target; the public sources ship in a [catalog](https://github.com/Kings-Platform/KingsAI/blob/main/plugins/kings-career/skills/job-sweep/sources-catalog.md) | Never applies — the user picks, each pick goes to `job-intake` |
+| `job-sweep` | ![Skill](https://img.shields.io/badge/skill-blue) | Sweeps the profile's sources (aggregators, curated lists, talent platforms, company boards, ATS-domain search) through `source-sweeper` agents in parallel; drops what is closed, already in the pipeline or off-target; the public sources ship in a [catalog](https://github.com/Kings-Platform/KingsAI/blob/main/plugins/kings-career/skills/job-sweep/sources-catalog.md). A sweeper is in only when its cards are: one that returns with its crawl still running is told to finish | Never applies — the user picks, or the roles that fit go to the profile's Application queue for `job-apply` |
+| `job-apply` | ![Skill](https://img.shields.io/badge/skill-blue) | Applies to the roles a sweep queued, in a run of its own: claims the queue, re-checks each role (already applied, excluded, closed), applies one at a time through `ats-apply` / `application-email` / `linkedin-outreach`, writes each result as soon as the role ends (a stopped run resumes without applying twice), reports sent / waiting for you / blocked / not applied | A company on the approve-first list, a new free-text answer, an optional video, a salary question, a red flag (form filled, tab open); a login, account or CAPTCHA (blocked) |
 | `source-check` | ![Skill](https://img.shields.io/badge/skill-blue) | Validates a job source before it enters the sweep (and re-validates the ones on the browser): API or feed first, plain HTML next, the browser last; records the tested method through the profile's sources command | A login, a paywall, a challenge |
 | `source-discovery` | ![Skill](https://img.shields.io/badge/skill-blue) | Finds new sources through the recruiters in your LinkedIn network: every company they worked at, deduped against a log and the sources page, website read, then handed to `source-check` | Stops at the first LinkedIn warning |
 | `interview-prep` | ![Skill](https://img.shields.io/badge/skill-blue) | Topics, STAR stories with numbers, audio scripts, platform rules | Always — prepares, never performs |
@@ -165,7 +184,7 @@ With `Pipeline format: notion` in the profile index, applications live in two No
 | Action | Default |
 |---|---|
 | Read a posting, decide the route, record it | Automatic |
-| Submit an application (form or email) | The agent fills and stops before the button; the final click is made in the main session — automatic once the profile grants it, otherwise shown first. A submit is never relayed to a running agent |
+| Submit an application (form or email) | The agent fills and stops before the button; the final click is made in the main session — automatic once the profile grants it, otherwise shown first. A submit is never relayed to a running agent. Companies on the profile's approve-first list are always left filled, unsubmitted, for the user |
 | Diversity / EEO questions | The profile's rule; without one, "prefer not to answer" |
 | Invitation with the standard note | Automatic, within the weekly budget |
 | Reply to a recruiter | Draft shown first, always |
