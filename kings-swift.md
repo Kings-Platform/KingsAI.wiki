@@ -30,8 +30,11 @@ flowchart TD
     C -->|user approves| D[unit-tests-write agent]
     D --> E[Mocks, spies, stubs, suite]
     E --> F[Double check in the session]
-    F -->|user asks to run| G[unit-tests-run agent]
+    F --> P[pre-review cycle, when the project has one: kings-core]
+    P -->|user asks to run| G[unit-tests-run agent]
     G --> H[Per-test result]
 ```
+
+The style review step is `kings-core`'s (`pre-review` → `style-review`): install it next to this plugin. It runs before any test run, since fixing its findings after a run means running twice; reviewing a whole diff is its job, while `swift-code-style` is for writing.
 
 Why three pieces: the writer copies a reviewed reference suite and never decides a scenario; the runner never fixes a failure. The AI can't make a test pass by changing the test.

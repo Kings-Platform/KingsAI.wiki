@@ -14,7 +14,7 @@ Source: [`plugins/kings-core`](https://github.com/Kings-Platform/KingsAI/tree/ma
 
 | Component | Type | What it does |
 |---|---|---|
-| `docs-sync` | ![Agent](https://img.shields.io/badge/agent-blueviolet) | Keeps the project's living docs in sync with what a session delivered; works from a written summary, never from the conversation |
+| `docs-sync` | ![Agent](https://img.shields.io/badge/agent-blueviolet) | Keeps the project's living docs in sync with what a session delivered; works from a written summary, never from the conversation. Then prunes the project's memory entries the docs now cover |
 | `style-review` | ![Agent](https://img.shields.io/badge/agent-blueviolet) | Reviews a branch's diff against the written standard — reports, never edits |
 | `pre-review` | ![Skill](https://img.shields.io/badge/skill-blue) | The cycle around `style-review` before human review |
 | `code-review-analysis` | ![Skill](https://img.shields.io/badge/skill-blue) | A round of PR review comments, recorded in `CR-<PR>.md` |
@@ -37,6 +37,7 @@ flowchart LR
     E --> F[CR-PR.md]
     A --> G[docs-sync agent]
     G --> H[Living docs updated]
+    H --> I[Project memory pruned of what the docs cover]
 ```
 
 ## Project conventions

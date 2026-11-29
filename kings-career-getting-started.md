@@ -80,9 +80,9 @@ The profile is private: it holds your personal data. Never commit it to a public
 
 | Page | What goes in | Start with |
 |---|---|---|
-| `README.md` | The index and its settings: languages, target roles, CV paths, the send-email command, the pipeline format, the weekly invitation budget, the sources page | All of it |
+| `README.md` | The index and its settings: languages, target roles, CV paths, the send-email command, the pipeline format, the weekly invitation budget, the sources page, the Discovery log and Application queue folders | All of it |
 | `facts.md` | The external version of you: identity, experience, education, stories with numbers; an "Internal" section for what must never leak | Identity, experience, summary |
-| `rules.md` | Presentation, never-say, targeting (what to apply to, what to skip), outreach (LinkedIn plan, invitation rules), applications (Easy Apply, tailored CV, cover letter), red flags, autonomy overrides | Targeting and red flags |
+| `rules.md` | Presentation, never-say, targeting (what to apply to, what to skip), outreach (LinkedIn plan, invitation rules), applications (Easy Apply, tailored CV, cover letter, companies to approve first, new free-text answers, optional video or audio), red flags, autonomy overrides | Targeting and red flags |
 | `answers.md` | The form answer bank: salary per context, work authorization, relocation, notice, degree, EEO | Before the first form |
 | `templates/` | Your approved texts — `invite`, `dm`, `email`, `cover-letter`, `relocation` — per language; its README says where each one lives (a file here, or a doc elsewhere) | Before the first outreach or email |
 | `sources.md` | Search terms, the target rule (which titles count), freshness, frequency, the [catalog](https://github.com/Kings-Platform/KingsAI/blob/main/plugins/kings-career/skills/job-sweep/sources-catalog.md) sources you use, your own boards, companies to watch | Before the first sweep |
@@ -144,7 +144,7 @@ Every posting read through a browser costs an agent, a tab and minutes; through 
 | Model | Agents | Why |
 |---|---|---|
 | Haiku | `opportunity-writer`, `history-keeper`, `pipeline-keeper`, `cv-match-reviewer` | Mechanical: write what they're given |
-| Sonnet | `job-screener`, `source-sweeper`, `source-validator`, `linkedin-reader`, `cv-tailor`, `opportunity-analyst`, `process-analyst` | Read and decide |
+| Sonnet | `job-screener`, `source-sweeper`, `source-validator`, `linkedin-reader`, `cv-tailor`, `opportunity-analyst`, `process-analyst`, `profile-filler` | Read and decide |
 | Opus | `blind-reviewer` | Judgment with no context |
 | Opus | `profile-coach` | Rewrites that must stay true to the facts |
 | The session's | `form-filler` | Inherits |
@@ -215,7 +215,7 @@ With markdown there are no opportunity or process pages: `opportunity-log` and `
 
 ## Not finished yet
 
-- **`fetch_posting.py`** reads Greenhouse, Lever, Ashby, Gupy, Comeet, Personio, SmartRecruiters, Recruitee, Workday, Oracle HCM, Eightfold, JazzHR, Himalayas, amazon.jobs, LinkedIn job pages and schema.org JSON-LD pages. Anything else — Workable, iCIMS, Jobvite, PeopleForce, InHire, Zoho Recruit, SuccessFactors, Cornerstone… — goes through the browser.
+- **[`fetch_posting.py`](https://github.com/Kings-Platform/KingsAI/blob/main/plugins/kings-career/skills/opportunity-log/scripts/fetch_posting.py)** reads only the sources its docstring lists (that list is the one kept up to date); anything else goes through the browser, and `--supports <url>` says which case a posting is.
 - **The LinkedIn Easy Apply playbook** expects LinkedIn in Portuguese (its button labels).
 - **Card mode** of `source-sweeper` and `opportunity-analyst` is used by a sweep that writes pages through an external script, not shipped here.
 - **Releases:** the plugin has no version yet; each commit is an update.
