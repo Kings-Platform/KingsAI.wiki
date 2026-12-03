@@ -18,6 +18,7 @@ Source: [`plugins/kings-general`](https://github.com/Kings-Platform/KingsAI/tree
 | `site-icon-fetcher` | ![Agent](https://img.shields.io/badge/agent-blueviolet) | Haiku. Runs `kings site-icon`, looks at the PNG and, when it's blank, a plain shape, tiny or a platform default, tries the site's other icon candidates |
 | `remote-session` | ![Skill](https://img.shields.io/badge/skill-blue) | Opens a Claude Code session that keeps running in tmux with Remote Control on, new or resumed: resolves name, folder and session id, runs `kings ai-session`, reports how to attach. Brings the recorded sessions back with `kings ai-resume --restart` (gone → started again on their conversation; idle after a sign-in expired → restarted; busy → left alone), and `--forget` turns off one the user closed for good |
 | `notion-manage` | ![Skill](https://img.shields.io/badge/skill-blue) | How to write to Notion so it renders: the connector's Markdown syntax that works, the API through the `ntn` CLI (properties, status, select options, file uploads, trash), and `check_markup.py`, which reads a page back and flags blocks saved as literal text. Loaded before any Notion write, by any workflow |
+| `whatsapp-web` | ![Skill](https://img.shields.io/badge/skill-blue) | How to find a contact and send an approved message on WhatsApp Web through Claude in Chrome: the right browser profile, a chat by number or exact contact name, shift+Enter between paragraphs, a check before sending, back to the previous browser. Which account the AI may use stays in your personal notes |
 
 ## Flow
 
