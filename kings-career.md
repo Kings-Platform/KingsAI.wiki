@@ -1,7 +1,6 @@
 # kings-career
 
 ![Claude Code](https://img.shields.io/badge/Claude_Code-D97757?logo=claude&logoColor=white)
-![Version](https://img.shields.io/badge/version-1.0.0-orange)
 
 </br>
 
@@ -51,7 +50,7 @@ The core is small: the plugin, a browser and a folder of markdown files. Everyth
 | ![Notion connector](https://img.shields.io/badge/Notion_connector-000000?logo=notion&logoColor=white) + the [kings-general](kings-general) plugin | Optional | A richer pipeline: shareable opportunity pages with the posting's text, private application pages, one page per selection process | The pipeline is a markdown table in the profile (the default); `opportunity-log` and `process-log` are skipped |
 | ![Gmail connector](https://img.shields.io/badge/Gmail_connector-EA4335?logo=gmail&logoColor=white), read-only | Optional | Inbox triage, recruiter threads for `process-log` | You tell Claude what arrived |
 | A local send-email command that attaches a file (e.g. [KingsScript](https://github.com/Kings-Platform/KingsScript)'s `kings mail send`) | Optional | Email applications with the CV attached — email connectors can't attach | No email applications; forms and LinkedIn still work |
-| `python3` (3.11+) and `curl` | Optional | `fetch_posting.py` (reads postings without the browser), API-based sweeps, the CV match and build scripts your profile may name | The browser reads the postings; the CV is sent as it is |
+| `python3` (3.9+ — the macOS Command Line Tools' `python3` is enough) and `curl` | Optional | `fetch_posting.py` (reads postings without the browser), the ATS reader and the per-source scripts of a sweep, `source-discovery`'s log, the CV match and build scripts your profile may name | The browser reads the postings; sweeps cost more; the CV is sent as it is; `source-discovery` doesn't run — [the table](kings-career-getting-started#python) |
 
 ## Setup
 
@@ -62,7 +61,7 @@ cp -r <KingsAI>/plugins/kings-career/profile-template ~/.kings-ai/career
 # fill the profile; a skill that hits an empty setting asks, it never guesses
 ```
 
-`CAREER_PROFILE` resolves through the global instructions (the README's [Named paths](https://github.com/Kings-Platform/KingsAI#named-paths)). The whole path for a newcomer, with a typical day and examples: [Getting started with kings-career](kings-career-getting-started).
+`CAREER_PROFILE` resolves through one line in your `CLAUDE.md` (the README's [Only the named path](https://github.com/Kings-Platform/KingsAI#only-the-named-path-in-your-own-claudemd)) or through the repo's global instructions; when nothing maps the name, the skills use `~/.kings-ai/career/README.md` if it exists. The whole path for a newcomer, with a typical day, scheduling, permissions and examples: [Getting started with kings-career](kings-career-getting-started).
 
 ## Why
 
@@ -121,7 +120,7 @@ flowchart TD
     RT -->|login, account, CAPTCHA| BLK[Blocked: tab open, what to do]
 ```
 
-The sweep and the application are separate runs on purpose: each has its own report, and a sweep that found nothing to apply to ends there. What starts the second run is the scheduler's business — with [KingsScript](https://github.com/Kings-Platform/KingsScript), an on-demand job (`kings schedule add --on-demand --no-retry`) that the sweep's after-finish hook starts with `kings schedule trigger`. The application run is never retried automatically: a retry could send twice.
+The sweep and the application are separate runs on purpose: each has its own report, and a sweep that found nothing to apply to ends there. What starts the second run is the scheduler's business — by hand, `claude -p` under cron or launchd, [KingsScript](https://github.com/Kings-Platform/KingsScript)'s `kings schedule` (an on-demand job, `--on-demand --no-retry`, that the sweep's after-finish hook starts with `kings schedule trigger`) or Claude Code's `/schedule`. Generic prompts for the four runs ship in the plugin's [`schedules/`](https://github.com/Kings-Platform/KingsAI/tree/main/plugins/kings-career/schedules) folder ([Scheduling](kings-career-getting-started#scheduling)). The application run is never retried automatically: a retry could send twice.
 
 The user sees **one line per link**, plus what only they can do.
 
@@ -136,9 +135,9 @@ The user sees **one line per link**, plus what only they can do.
 | `linkedin-outreach` | ![Skill](https://img.shields.io/badge/skill-blue) | Invitation with note or DM from the templates; counts the weekly budget; queues the rest (profile visits meanwhile); withdraws old pending invitations on request | Never sends past the budget |
 | `reply-drafter` | ![Skill](https://img.shields.io/badge/skill-blue) | Reply to a recruiter in the profile's tone | Always — shown before sending |
 | `inbox-triage` | ![Skill](https://img.shields.io/badge/skill-blue) | Classifies recent email (rejection, confirmation, process, action for the user, noise); updates the application's status (Notion page or markdown row); a process email goes on to `process-log` when the profile has a processes database | Activation links, replies |
-| `job-sweep` | ![Skill](https://img.shields.io/badge/skill-blue) | Sweeps the profile's sources (aggregators, curated lists, talent platforms, company boards, ATS-domain search) through `source-sweeper` agents in parallel; drops what is closed, already in the pipeline or off-target; the public sources ship in a [catalog](https://github.com/Kings-Platform/KingsAI/blob/main/plugins/kings-career/skills/job-sweep/sources-catalog.md). A sweeper is in only when its cards are: one that returns with its crawl still running is told to finish. A sweep the usage limit or credits stopped resumes where it stopped ("resume the sweep") | Never applies — the user picks, or the roles that fit go to the profile's Application queue for `job-apply` |
-| `job-apply` | ![Skill](https://img.shields.io/badge/skill-blue) | Applies to the roles a sweep queued, in a run of its own: claims the queue, re-checks each role (already applied, excluded, closed), applies one at a time through `ats-apply` / `application-email` / `linkedin-outreach`, writes each result as soon as the role ends (a stopped run resumes without applying twice), reports sent / waiting for you / blocked / not applied | A company on the approve-first list, a new free-text answer, an optional video, a salary question, a red flag (form filled, tab open); a login, account or CAPTCHA (blocked) |
-| `source-check` | ![Skill](https://img.shields.io/badge/skill-blue) | Validates a job source before it enters the sweep (and re-validates the ones on the browser): API or feed first, plain HTML next, the browser last; records the tested method through the profile's sources command — or, without one, edits the sources page by hand. Leads that need the browser wait in the profile's source queue for a run of their own. When the profile keeps per-source scripts, a source recorded on is finished only with its script (written, run, compared with the page, stored); every source recorded off says why (not tech, browser only, CAPTCHA, login, robots, down, no listing) | A login, a paywall, a challenge (left open for you, the source recorded off) |
+| `job-sweep` | ![Skill](https://img.shields.io/badge/skill-blue) | Sweeps the profile's sources (aggregators, curated lists, talent platforms, company boards, ATS-domain search): first the sources that have a **script** ([contract](https://github.com/Kings-Platform/KingsAI/blob/main/plugins/kings-career/skills/job-sweep/script-contract.md), run by `sources_run.py` with no model, when the profile's index names **Scripted sources**), then the rest through `source-sweeper` agents in parallel; drops what is closed, already in the pipeline (the Opportunities table or the Notion opportunities) or off-target, and records what it found so it doesn't come back as new; the public sources ship in a [catalog](https://github.com/Kings-Platform/KingsAI/blob/main/plugins/kings-career/skills/job-sweep/sources-catalog.md). A sweeper is in only when its cards are: one that returns with its crawl still running is told to finish. A sweep the usage limit or credits stopped resumes where it stopped ("resume the sweep") | Never applies — the user picks, or the roles that fit go to the profile's Application queue for `job-apply` |
+| `job-apply` | ![Skill](https://img.shields.io/badge/skill-blue) | Applies to the roles a sweep queued, in a run of its own: claims the queue, re-checks each role (already applied, excluded, closed), applies one at a time through `ats-apply` / `application-email` / `linkedin-outreach`, runs the outreach step after each application as `job-intake` does, writes each result as soon as the role ends (a stopped run resumes without applying twice), records in Notion or in the markdown pipeline, reports sent / waiting for you / blocked / not applied | A company on the approve-first list, a new free-text answer, an optional video, a salary question, a red flag (form filled, tab open); a login, account or CAPTCHA (blocked) |
+| `source-check` | ![Skill](https://img.shields.io/badge/skill-blue) | Validates a job source before it enters the sweep (and re-validates the ones on the browser): API or feed first, plain HTML next, the browser last; records the tested method through the profile's [sources command](https://github.com/Kings-Platform/KingsAI/blob/main/plugins/kings-career/skills/source-check/sources-command.md) — or, without one, writes the row on the sources page. Leads that need the browser wait in the profile's source queue for a run of their own. When the profile keeps per-source scripts, a source recorded on is finished only with its script (written to the contract, run, compared with the page, stored); every source recorded off says why (not tech, browser only, CAPTCHA, login, robots, down, no listing…); a CAPTCHA is never solved — the tab is left for you and the source goes off with that reason | A login, a paywall, a challenge (left open for you, the source recorded off) |
 | `source-discovery` | ![Skill](https://img.shields.io/badge/skill-blue) | Finds new sources through the recruiters in your LinkedIn network: every company they worked at, deduped against a log and the sources page, website read, then handed to `source-check` | Stops at the first LinkedIn warning |
 | `interview-prep` | ![Skill](https://img.shields.io/badge/skill-blue) | Topics, STAR stories with numbers, audio scripts, platform rules | Always — prepares, never performs |
 | `blind-review` | ![Skill](https://img.shields.io/badge/skill-blue) | A recruiter's cold read of the LinkedIn profile, the CV and the outreach messages (connection note, DM, reply, application email — templates included, placeholders filled as a real send) against the target role; then `profile-coach` turns the profile and CV reports into an improvement plan. Also runs without a profile ([guide](blind-review)) | Never edits the profile — the plan goes to the user |
@@ -154,7 +153,7 @@ The user sees **one line per link**, plus what only they can do.
 | `profile-filler` | ![Agent](https://img.shields.io/badge/agent-blueviolet) | Sonnet. One platform's profile editor: maps every section and field (map mode) or fills it section by section from the resolved values, saving and reading each one back | Never deletes, logs in or submits the profile for review |
 | `cv-tailor` | ![Agent](https://img.shields.io/badge/agent-blueviolet) | Sonnet. Tailors the CV to one posting from the base CV's keyword report: rewrites only the blocks the profile allows, with facts already in the master CV or the facts file; builds the PDF and checks it again | Never sends anything |
 | `cv-match-reviewer` | ![Agent](https://img.shields.io/badge/agent-blueviolet) | Haiku. Final check of a tailored CV: each missing or near term → add (where, which fact), ignore (context only) or honest gap | Read-only on the CV |
-| `pipeline-keeper` | ![Agent](https://img.shields.io/badge/agent-blueviolet) | The only writer of the markdown pipeline: outreach, queue, and applications when the profile keeps them in markdown; duplicate check before adding | Never — an application or status event of a Notion pipeline is handed to `opportunity-log` |
+| `pipeline-keeper` | ![Agent](https://img.shields.io/badge/agent-blueviolet) | The only writer of the markdown pipeline: outreach, queue, and opportunities and applications when the profile keeps them in markdown; duplicate check (by link, by company + role) before adding | Never — an opportunity, application or status event of a Notion pipeline is handed to `opportunity-log` |
 | `opportunity-analyst` | ![Agent](https://img.shields.io/badge/agent-blueviolet) | Sonnet. Fetches the posting's literal text (`fetch_posting.py`, or its own browser tab), decides every Notion value, writes the opportunity page, emits a plan file | Nothing readable (`NEEDS_TEXT`) |
 | `opportunity-writer` | ![Agent](https://img.shields.io/badge/agent-blueviolet) | Haiku. Mechanical: writes the private application page from the plan, linked to the opportunity | A failed call — reports, never works around it |
 | `process-analyst` | ![Agent](https://img.shields.io/badge/agent-blueviolet) | Sonnet. One process: reads the application and opportunity pages, the process page, the meeting notes with transcript and the mail threads; decides and writes properties, overview, contacts and the meeting's fields; emits a plan file with the new history rows | Nothing new since the last history row (`NOTHING_NEW`); never invents a contact email or url |
@@ -172,12 +171,14 @@ The folder is the list of supported platforms. A platform without a playbook fal
 
 ## Notion pipeline
 
-With `Pipeline format: notion` in the profile index, applications live in two Notion databases the profile's Notion page describes (ids, property rules, page model). Its **Names** table maps each role to your own property and section names, in any language — the agents never assume a name:
+With `Pipeline format: notion` in the profile index, applications live in two Notion databases the profile's Notion page describes (ids, property rules, page model) — plus up to four optional ones (processes, meetings, contacts, sources). You create them: the template's [`notion.md`](https://github.com/Kings-Platform/KingsAI/blob/main/plugins/kings-career/profile-template/notion.md) has a "Create the databases" checklist with every property, its type and its options; the agents never change a schema. Its **Names** table maps each role to your own property and section names, in any language — the agents never assume a name:
 
 | Database | Visibility | Holds |
 |---|---|---|
 | Opportunities | shareable | The posting as published: company, location, country tags, model, contract, pay when published, technologies, an overview, the official contact, and the posting's **literal text** in a synced block |
 | Applications | private | What the candidate sent: date, channel, platform, language, expectation, gaps, the answers as sent, status and every dated return |
+| Processes, Meetings, Contacts (optional) | private | One page per selection process (`process-log`), the interview notes, the recruiters and interviewers |
+| Sources (optional) | private | One page per job source, when you want the sweep's sources in Notion instead of the markdown page — with the `Script` checkbox and the off-reason multi-select the sweep and `source-check` use |
 
 `opportunity-log` runs two agents per posting. The analyst (Sonnet) gets the literal text — [`fetch_posting.py`](https://github.com/Kings-Platform/KingsAI/blob/main/plugins/kings-career/skills/opportunity-log/scripts/fetch_posting.py) reads the sources its docstring lists without a browser (the list lives only there); anything else goes through the agent's own browser tab — decides every value and writes the opportunity page itself, so the copy stays faithful. The writer (Haiku) copies the plan into the application page. Analysts run in parallel, browser ones included: each creates its own tab, and the skill keeps an anchor tab open for the whole batch, since Chrome removes a tab group the moment it empties. Agents that click or type (`form-filler`, Easy Apply) still run one at a time; new select options are created once per batch by the skill, never by a writer. Status changes from `inbox-triage` and `reply-drafter` go straight onto the application page; `pipeline-keeper` keeps outreach and the queue.
 
@@ -189,32 +190,39 @@ With `Pipeline format: notion` in the profile index, applications live in two No
 | Submit an application (form or email) | The agent fills and stops before the button; the final click is made in the main session — automatic once the profile grants it, otherwise shown first. A submit is never relayed to a running agent. Companies on the profile's approve-first list are always left filled, unsubmitted, for the user |
 | Diversity / EEO questions | The profile's rule; without one, "prefer not to answer" |
 | Invitation with the standard note | Automatic, within the weekly budget |
-| Reply to a recruiter | Draft shown first, always |
-| Create an account, log in, solve a CAPTCHA, type a document number | Always the user |
+| Reply to a recruiter | Draft shown first, always — and sent only after an explicit "send": liking the text approves the text, not the send. After any change the whole text is shown again |
+| Attach the CV to a reply or follow-up | No — they have it — unless they asked or you say so |
+| A "tell us about yourself" / cover-letter field in a form | Your cover letter, tailored to the posting (its stack and must-haves your facts support) — not treated as a new free-text question. Only what the letter and the answer bank don't cover is new |
+| A sign-up form on a site that needs an account | Pre-filled (name, email, country, phone); the password, the terms, the create click and the e-mail confirmation are yours |
+| Create an account, log in, solve a CAPTCHA, type a document number | Always the user. A CAPTCHA on a job source leaves the tab open for you and records the source off with that reason |
+| A browser domain the extension refuses | Yours to allow (`ClaudeInChromeDomain(<host>)` in the settings), unless `rules.md` lets the AI add it and go on |
+| Listing something as "waiting for you" | Only after checking what can be checked (the tab, the thread, the record) |
 | Technical test, audio, video, interview | Always the user — the plugin prepares, never impersonates |
 | Salary outside the answer bank | Ask |
 | Work around a blocked tool or a platform limit | Never — report and queue |
 
-The profile's `rules.md` overrides the defaults per candidate, except the two ethical lines: replies are always shown, and tests are never taken by the AI.
+The profile's `rules.md` → Autonomy overrides the defaults per candidate, except the two ethical lines: replies are always shown, and tests are never taken by the AI. Written figures from a company (a posting, a message, an e-mail) always beat hedged spoken ones in a transcript.
 
 ## The profile
 
-The named path `CAREER_PROFILE` points to the profile's index; the default is `~/.kings-ai/career/README.md`, and any other location works through an override in `~/.kings-ai/paths.md`. The shape is the contract:
+The named path `CAREER_PROFILE` points to the profile's index; the default is `~/.kings-ai/career/README.md` (used when nothing maps the name and the file exists), and any other location works through the one-line mapping in your `CLAUDE.md` or an override in `~/.kings-ai/paths.md`. The shape is the contract:
 
 ```
 <profile>/
-├── README.md      index + settings: languages, CV paths, send-email command, pipeline, invitation budget
+├── README.md      index + settings: languages, CV paths, send-email command, pipeline, invitation budget, scripted sources, queues
 ├── facts.md       external version of who you are; an "Internal" section for what must never leak
 ├── rules.md       presentation, never-say, targeting, outreach, red flags, autonomy overrides
 ├── answers.md     the form answer bank
-├── sources.md     job sources to sweep: search terms, frequency, catalog sources in use, your own boards
+├── sources.md     job sources to sweep: search terms, frequency, catalog sources in use, your own boards with their tested access
 ├── templates/     invite / dm / email / cover letter / relocation, per language; its README maps each text to its source (a file here, or a doc elsewhere)
 ├── sites.md       site notes: selectors, traps and quirks of specific job sites (any name; the index points to it)
-├── pipeline.md    outreach and queue — plus applications, unless the pipeline format is notion
+├── pipeline.md    opportunities (roles found, the sweep's memory), outreach and queue — plus applications, unless the pipeline format is notion
 ├── discovery/     Discovery log: the recruiters read and the companies seen by source-discovery, between rounds (the index names the folder)
 ├── queue/         Application queue: one file per sweep with the roles that fit, taken by job-apply (optional; the index names the folder)
-├── sources/       optional: the source queue (leads waiting for the browser pass) and, when the profile keeps them, the per-source script contract
-└── notion.md      with a Notion pipeline: database ids, property and mapping rules, page model, plan-file shape (the index points to it)
+├── sources/       optional: the source queue (leads waiting for the browser pass) and the scripts folder (index.json + one script per source, to the plugin's contract)
+├── sweeps/        optional: the sweep reports and run folders (the index names the folder)
+├── schedules/     optional: your copies of the plugin's scheduled-run prompts
+└── notion.md      with a Notion pipeline: database ids and the creation checklist, property and mapping rules, page model, plan-file shape (the index points to it)
 ```
 
 One text, one source: a candidate who keeps the texts in a doc points the templates index there, and the skills read them from it every time, with no local copy. When the source can't be read, the skill stops.
