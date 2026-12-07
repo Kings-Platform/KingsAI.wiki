@@ -41,7 +41,7 @@ A remote session ("open another session called X") needs no agent: the skill res
 
 Notion writes need no agent either: `notion-manage` is the mechanics every Notion-writing workflow loads (the career pipeline's agents among them), and a write counts as done only after `check_markup.py` comes back clean.
 
-Clearing history takes two passes because the same history lives in two places: the local database (needs Chrome closed) and the Google account, which synced devices read. The skill runs the local pass with a dry run first, then asks before touching the account, where deletion is immediate. `kings chrome history-clean` is an action of the `chrome` command in the user's private KingsScript layer; further Chrome actions can join it under the same keyword.
+Clearing history takes two passes because the same history lives in two places: the local database (needs Chrome closed) and the Google account, which synced devices read. The skill runs the local pass with a dry run first, then asks before touching the account, where deletion is immediate. `kings chrome history-clean` is an action of the `chrome` command in [KingsScript](https://github.com/Kings-Platform/KingsScript); the patterns to remove are yours and stay in `$KINGS_HISTORY_PATTERNS` (default `$KINGS_HOME/history-clean.txt`), never in a repo. Further Chrome actions can join it under the same keyword.
 
 The order of candidates follows what a browser tab shows. A raster icon is never upscaled: when a site publishes only 48 px, the PNG is 48 px and the report says so. An SVG is rendered by a browser engine (Chrome or `rsvg-convert`), since ImageMagick's own renderer drops gradients.
 
@@ -49,7 +49,7 @@ The order of candidates follows what a browser tab shows. A raster icon is never
 
 | Tool | Why |
 |---|---|
-| KingsScript (`kings`) | The `site-icon`, `ai-session` and `ai-resume` commands, and `chrome history-clean` from the private layer (`chrome-history`) |
+| KingsScript (`kings`) | The `site-icon`, `ai-session` and `ai-resume` commands, and `chrome history-clean` (`chrome-history`) |
 | tmux | Keeps a remote session alive (`remote-session`) |
 | Notion CLI (`ntn`), authenticated | API writes and the markup checker (`notion-manage`) |
 | Claude in Chrome extension | The Google account pass (`chrome-history`) |
