@@ -19,6 +19,7 @@ Source: [`plugins/kings-general`](https://github.com/Kings-Platform/KingsAI/tree
 | `remote-session` | ![Skill](https://img.shields.io/badge/skill-blue) | Opens a Claude Code session that keeps running in tmux with Remote Control on, new or resumed: resolves name, folder and session id, runs `kings ai-session`, reports how to attach. Brings the recorded sessions back with `kings ai-resume --restart` (gone → started again on their conversation; idle after a sign-in expired → restarted; busy → left alone), and `--forget` turns off one the user closed for good |
 | `notion-manage` | ![Skill](https://img.shields.io/badge/skill-blue) | How to write to Notion so it renders: the connector's Markdown syntax that works, the API through the `ntn` CLI (properties, status, select options, file uploads, trash), and `check_markup.py`, which reads a page back and flags blocks saved as literal text. Loaded before any Notion write, by any workflow |
 | `whatsapp-web` | ![Skill](https://img.shields.io/badge/skill-blue) | How to find a contact and send an approved message on WhatsApp Web through Claude in Chrome: the right browser profile, a chat by number or exact contact name, shift+Enter between paragraphs, a check before sending, back to the previous browser. Which account the AI may use stays in your personal notes |
+| `chrome-history` | ![Skill](https://img.shields.io/badge/skill-blue) | Clears chosen sites and subjects from Chrome history in both places that hold it: the local profile (`kings chrome history-clean`, dry run first, Chrome closed only after the user agrees) and the Google account's My Activity, which is what the phone shows (only after an explicit yes, since it can't be undone). The terms come from the user each time and are never stored or reported: the report carries counts only |
 
 ## Flow
 
@@ -40,14 +41,17 @@ A remote session ("open another session called X") needs no agent: the skill res
 
 Notion writes need no agent either: `notion-manage` is the mechanics every Notion-writing workflow loads (the career pipeline's agents among them), and a write counts as done only after `check_markup.py` comes back clean.
 
+Clearing history takes two passes because the same history lives in two places: the local database (needs Chrome closed) and the Google account, which synced devices read. The skill runs the local pass with a dry run first, then asks before touching the account, where deletion is immediate. `kings chrome history-clean` is an action of the `chrome` command in the user's private KingsScript layer; further Chrome actions can join it under the same keyword.
+
 The order of candidates follows what a browser tab shows. A raster icon is never upscaled: when a site publishes only 48 px, the PNG is 48 px and the report says so. An SVG is rendered by a browser engine (Chrome or `rsvg-convert`), since ImageMagick's own renderer drops gradients.
 
 ## Requirements
 
 | Tool | Why |
 |---|---|
-| KingsScript (`kings`) | The `site-icon`, `ai-session` and `ai-resume` commands |
+| KingsScript (`kings`) | The `site-icon`, `ai-session` and `ai-resume` commands, and `chrome history-clean` from the private layer (`chrome-history`) |
 | tmux | Keeps a remote session alive (`remote-session`) |
 | Notion CLI (`ntn`), authenticated | API writes and the markup checker (`notion-manage`) |
+| Claude in Chrome extension | The Google account pass (`chrome-history`) |
 | ImageMagick | Raster conversion, ICO frames |
 | Chrome or `rsvg-convert` | SVG rendering |
