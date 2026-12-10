@@ -39,7 +39,7 @@ flowchart TD
 
 A remote session ("open another session called X") needs no agent: the skill resolves the name, the folder and whether to `--resume`, and `kings ai-session` starts it, refusing a name that's already running. Every session it starts is recorded, so "bring the remotes back" needs no input: `kings ai-resume --restart` — after checking `claude auth status`, since a restart can't reconnect a signed-out machine.
 
-Notion writes need no agent either: `notion-manage` is the mechanics every Notion-writing workflow loads (the career pipeline's agents among them), and a write counts as done only after `check_markup.py` comes back clean.
+Notion writes need no agent either: `notion-manage` is the mechanics every Notion-writing workflow loads, and a write counts as done only after `check_markup.py` comes back clean.
 
 Clearing history takes two passes because the same history lives in two places: the local database (needs Chrome closed) and the Google account, which synced devices read. The skill runs the local pass with a dry run first, then asks before touching the account, where deletion is immediate. `kings chrome history-clean` is an action of the `chrome` command in [KingsScript](https://github.com/Kings-Platform/KingsScript); the patterns to remove are yours and stay in `$KINGS_HISTORY_PATTERNS` (default `$KINGS_HOME/history-clean.txt`), never in a repo. Further Chrome actions can join it under the same keyword.
 
