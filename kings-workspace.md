@@ -19,8 +19,8 @@ Source: [`plugins/kings-workspace`](https://github.com/Kings-Platform/KingsAI/tr
 |---|---|---|
 | `tpo` | ![Skill](https://img.shields.io/badge/skill-blue) | Technical Product Owner. Takes an approved plan, reads the project's process doc and the open items, and shows the breakdown: stages used, order and parallels, each card draft and the Mermaid flow. Creates nothing before the user's ok, then hands the creation to `board` |
 | `tpo-planner` | ![Agent](https://img.shields.io/badge/agent-blueviolet) | Sonnet. Read-only; turns plan + process into the fixed breakdown shape, listing open questions instead of guessing |
-| `board` | ![Skill](https://img.shields.io/badge/skill-blue) | Board operations: epic and items, parent/child, stage, status, PR, blocked, closing the epic, and redrawing the epic's flow with `flow.py` |
-| `board-writer` | ![Agent](https://img.shields.io/badge/agent-blueviolet) | Haiku. Executes resolved operations exactly as the board profile says and reads them back |
+| `board` | ![Skill](https://img.shields.io/badge/skill-blue) | Board operations through `board.py`, one command each: `item`/`epic` (with `--check` and duplicate refusal), `set`, `find`, `flow` (redraws the epic's Mermaid flow in place) and `close-check`. The card body follows `templates/item.md` |
+| `board-writer` | ![Agent](https://img.shields.io/badge/agent-blueviolet) | Haiku. Runs one `board.py` command with values already decided and returns its output verbatim |
 
 ## Base flow
 
@@ -33,6 +33,6 @@ decision is a rhombus with go/stop exits.
 
 ## Requirements
 
-- `KINGS_BOARD` named path pointing to a board profile (tool, ids, fields, statuses, status map, where the
-  flow lives). A project overrides it in its `CLAUDE.md` or `CLAUDE.local.md`
+- `KINGS_BOARD` named path pointing to a board profile: a README for people and a `board.json` the script
+  reads (tool, ids, fields, statuses, status map, where the flow lives). A project overrides it in its `CLAUDE.md` or `CLAUDE.local.md`
 - The tool the profile names (for a Notion board: the `ntn` CLI and `kings-general:notion-manage`)
