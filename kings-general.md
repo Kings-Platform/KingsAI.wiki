@@ -21,7 +21,7 @@ Source: [`plugins/kings-general`](https://github.com/Kings-Platform/KingsAI/tree
 | `whatsapp-web` | ![Skill](https://img.shields.io/badge/skill-blue) | How to find a contact and send an approved message on WhatsApp Web through Claude in Chrome: the right browser profile, a chat by number or exact contact name, shift+Enter between paragraphs, a check before sending, back to the previous browser. Which account the AI may use stays in your personal notes |
 | `chrome-history` | ![Skill](https://img.shields.io/badge/skill-blue) | Clears chosen sites and subjects from Chrome history in both places that hold it: the local profile (`kings chrome history-clean`, dry run first, Chrome closed only after the user agrees) and the Google account's My Activity, which is what the phone shows (only after an explicit yes, since it can't be undone). The terms come from the user each time and are never stored or reported: the report carries counts only |
 | `disk-cleanup` | ![Skill](https://img.shields.io/badge/skill-blue) | Finds what fills a Mac's disk and frees space: checks Full Disk Access first, explains the items in three groups (safe, your decision, don't touch), deletes only the numbers you pick and shows the free space before and after |
-| `disk-scanner` | ![Agent](https://img.shields.io/badge/agent-blueviolet) | Sonnet, read-only. Runs the skill's `disk-scan.sh`, looks closer at the big items and returns them classified, with how each comes back and what blocks its deletion |
+| `disk-scanner` | ![Agent](https://img.shields.io/badge/agent-blueviolet) | Sonnet, read-only. Runs `kings disk scan`, looks closer at the big items and returns them classified, with how each comes back and what blocks its deletion |
 
 ## Flow
 
@@ -45,7 +45,7 @@ Notion writes need no agent either: `notion-manage` is the mechanics every Notio
 
 Clearing history takes two passes because the same history lives in two places: the local database (needs Chrome closed) and the Google account, which synced devices read. The skill runs the local pass with a dry run first, then asks before touching the account, where deletion is immediate. `kings chrome history-clean` is an action of the `chrome` command in [KingsScript](https://github.com/Kings-Platform/KingsScript); the patterns to remove are yours and stay in `$KINGS_HISTORY_PATTERNS` (default `$KINGS_HOME/history-clean.txt`), never in a repo. Further Chrome actions can join it under the same keyword.
 
-Disk cleanup starts with a permission. Without Full Disk Access for the app that runs Claude, macOS repeats the "data from other apps" pop-up even after Allow, so the skill asks for it once, up front, or leaves those places out and says so. The known places are rows of [`places.tsv`](https://github.com/Kings-Platform/KingsAI/blob/main/plugins/kings-general/skills/disk-cleanup/scripts/places.tsv): group, path, what it is and how it comes back. Learned a new one? Add a row. Cloud folders are never deleted, since that removes the files from the cloud too.
+Disk cleanup starts with a permission. Without Full Disk Access for the app that runs Claude, macOS repeats the "data from other apps" pop-up even after Allow, so the skill asks for it once, up front, or leaves those places out and says so. The measuring is `kings disk`, read-only; its known places are rows of [`places.tsv`](https://github.com/Kings-Platform/KingsScript/blob/main/Scripts/Mac/Disk/places.tsv): group, path, what it is and how it comes back. Learned a new one? Add a row. Cloud folders are never deleted, since that removes the files from the cloud too.
 
 The order of candidates follows what a browser tab shows. A raster icon is never upscaled: when a site publishes only 48 px, the PNG is 48 px and the report says so. An SVG is rendered by a browser engine (Chrome or `rsvg-convert`), since ImageMagick's own renderer drops gradients.
 
@@ -53,7 +53,7 @@ The order of candidates follows what a browser tab shows. A raster icon is never
 
 | Tool | Why |
 |---|---|
-| KingsScript (`kings`) | The `site-icon`, `ai-session` and `ai-resume` commands, and `chrome history-clean` (`chrome-history`) |
+| KingsScript (`kings`) | The `site-icon`, `ai-session` and `ai-resume` commands, `chrome history-clean` (`chrome-history`) and `disk` (`disk-cleanup`) |
 | macOS, with Full Disk Access for the app that runs Claude | Measuring every folder without repeated pop-ups (`disk-cleanup`) |
 | tmux | Keeps a remote session alive (`remote-session`) |
 | Notion CLI (`ntn`), authenticated | API writes and the markup checker (`notion-manage`) |
