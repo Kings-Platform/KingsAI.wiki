@@ -24,3 +24,9 @@ claude plugin install kings-core@kingsai --scope user
 ```
 
 Named paths: defaults ship in `claude-md/paths.md`; a machine overrides a name in `~/.kings-ai/paths.md`. Details in the README's [Named paths](https://github.com/Kings-Platform/KingsAI#named-paths).
+
+## Editing this wiki
+
+Wiki changes ship with the pull request that needs them: push them to the branch `pr-<PR number>` of
+`KingsAI.wiki.git`, never straight to `master`. When the PR merges, the `wiki-sync` workflow merges that
+branch into `master` and deletes it.
