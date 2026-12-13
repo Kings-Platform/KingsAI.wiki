@@ -9,6 +9,7 @@ A [Claude Code](https://code.claude.com) marketplace with reusable **agents** an
 | `kings-core` | Any project: living docs, style review, code review rounds, new demands, README style, Figma files | [kings-core](kings-core) |
 | `kings-general` | General-purpose utilities, outside any project or workflow: site icons, remote Claude Code sessions, handling Notion pages and databases | [kings-general](kings-general) |
 | `kings-swift` | Swift and iOS: code style and unit tests, driven by the `SWIFT_STYLE_GUIDE` and `SWIFT_UNIT_TESTS` named paths | [kings-swift](kings-swift) |
+| `kings-workspace` | Process roles: a TPO that turns an approved plan into stages, cards and a flow, and the board keeper, through the `KINGS_BOARD` named path | [kings-workspace](kings-workspace) |
 
 ## Two ideas behind every plugin
 
