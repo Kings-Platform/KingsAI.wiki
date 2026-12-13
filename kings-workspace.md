@@ -21,6 +21,8 @@ Source: [`plugins/kings-workspace`](https://github.com/Kings-Platform/KingsAI/tr
 | `tpo-planner` | ![Agent](https://img.shields.io/badge/agent-blueviolet) | Sonnet. Read-only; turns plan + process into the fixed breakdown shape, listing open questions instead of guessing |
 | `board` | ![Skill](https://img.shields.io/badge/skill-blue) | Board operations through `board.py`, one command each: `item`/`epic` (with `--check` and duplicate refusal), `set`, `find`, `flow` (redraws the epic's Mermaid flow in place) and `close-check`. The card body follows `templates/item.md` |
 | `board-writer` | ![Agent](https://img.shields.io/badge/agent-blueviolet) | Haiku. Runs one `board.py` command with values already decided and returns its output verbatim |
+| `user-flow` | ![Skill](https://img.shields.io/badge/skill-blue) | Draws the flow of a feature in draw.io from one JSON file, with or without the app's screens: happy path, every failure with its code, and what is possible after each. `check` finds crowded or unlabeled arrows |
+| `flow-scenarios` | ![Agent](https://img.shields.io/badge/agent-blueviolet) | Sonnet. Turns an approved flow and an approved scenario list into one drawing per scenario, without touching the flow, and reports scenarios the flow can't show and paths no scenario walks |
 
 ## Base flow
 
@@ -36,3 +38,4 @@ decision is a rhombus with go/stop exits.
 - `KINGS_BOARD` named path pointing to a board profile: a README for people and a `board.json` the script
   reads (tool, ids, fields, statuses, status map, where the flow lives). A project overrides it in its `CLAUDE.md` or `CLAUDE.local.md`
 - The tool the profile names (for a Notion board: the `ntn` CLI and `kings-general:notion-manage`)
+- `user-flow`: Python 3.10+ and the [draw.io desktop app](https://github.com/jgraph/drawio-desktop/releases) to export the images
