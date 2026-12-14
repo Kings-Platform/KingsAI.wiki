@@ -21,6 +21,9 @@ Source: [`plugins/kings-workspace`](https://github.com/Kings-Platform/KingsAI/tr
 | `tpo-planner` | ![Agent](https://img.shields.io/badge/agent-blueviolet) | Sonnet. Read-only; turns plan + process into the fixed breakdown shape, listing open questions instead of guessing |
 | `board` | ![Skill](https://img.shields.io/badge/skill-blue) | Board operations through `board.py`, one command each: `item`/`epic` (with `--check` and duplicate refusal; the new page takes the icon of its project's page), `set`, `find`, `flow` (redraws the epic's Mermaid flow in place) and `close-check`. The card body follows `templates/item.md` |
 | `board-writer` | ![Agent](https://img.shields.io/badge/agent-blueviolet) | Haiku. Runs one `board.py` command with values already decided and returns its output verbatim |
+| `git-delivery` | ![Skill](https://img.shields.io/badge/skill-blue) | From finished work to a merged PR, in any repository: branch, commit, PR opened directly for review, merge after the approval, sync and cleaning merged branches. The rules come from the repository |
+| `git-operator` | ![Agent](https://img.shields.io/badge/agent-blueviolet) | Haiku. Creates a branch, commits and pushes, or cleans merged branches, with values already decided |
+| `pr-operator` | ![Agent](https://img.shields.io/badge/agent-blueviolet) | Haiku. Opens, edits, audits or merges one PR, with values already decided |
 | `user-flow` | ![Skill](https://img.shields.io/badge/skill-blue) | Draws the flow of a feature in draw.io from one JSON file, with or without the app's screens: happy path, every failure with its code, and what is possible after each. `check` finds crowded or unlabeled arrows |
 | `flow-scenarios` | ![Agent](https://img.shields.io/badge/agent-blueviolet) | Sonnet. Turns an approved flow and an approved scenario list into one drawing per scenario, without touching the flow, and reports scenarios the flow can't show and paths no scenario walks |
 
