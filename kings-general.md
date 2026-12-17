@@ -21,6 +21,7 @@ Source: [`plugins/kings-general`](https://github.com/Kings-Platform/KingsAI/tree
 | `whatsapp-web` | ![Skill](https://img.shields.io/badge/skill-blue) | How to find a contact and send an approved message on WhatsApp Web through Claude in Chrome: the right browser profile, a chat by number or exact contact name, shift+Enter between paragraphs, a check before sending, back to the previous browser. Which account the AI may use stays in your personal notes |
 | `chrome-history` | ![Skill](https://img.shields.io/badge/skill-blue) | Clears chosen sites and subjects from Chrome history in both places that hold it: the local profile (`kings chrome history-clean`, dry run first, Chrome closed only after the user agrees) and the Google account's My Activity, which is what the phone shows (only after an explicit yes, since it can't be undone). The terms come from the user each time and are never stored or reported: the report carries counts only |
 | `disk-cleanup` | ![Skill](https://img.shields.io/badge/skill-blue) | Finds what fills a Mac's disk and frees space: checks Full Disk Access first, explains the items in three groups (safe, your decision, don't touch), deletes only the numbers you pick and shows the free space before and after |
+| `google-calendar` | ![Skill](https://img.shields.io/badge/skill-blue) | How a script or scheduled job lists, creates and deletes Google Calendar events with `kings calendar`, as a service account that only reaches the calendars shared with it; when the connector is enough instead, and how to add a calendar |
 | `disk-scanner` | ![Agent](https://img.shields.io/badge/agent-blueviolet) | Sonnet, read-only. Runs `kings disk scan`, looks closer at the big items and returns them classified, with how each comes back and what blocks its deletion |
 
 ## Flow
@@ -53,8 +54,9 @@ The order of candidates follows what a browser tab shows. A raster icon is never
 
 | Tool | Why |
 |---|---|
-| KingsScript (`kings`) | The `site-icon`, `ai-session` and `ai-resume` commands, `chrome history-clean` (`chrome-history`) and `disk` (`disk-cleanup`) |
+| KingsScript (`kings`) | The `site-icon`, `ai-session` and `ai-resume` commands, `chrome history-clean` (`chrome-history`) `disk` (`disk-cleanup`) and `calendar` (`google-calendar`) |
 | macOS, with Full Disk Access for the app that runs Claude | Measuring every folder without repeated pop-ups (`disk-cleanup`) |
+| Google Cloud service account, key in the Keychain (`KINGS_CALENDAR_SA`) | Unattended calendar access (`google-calendar`); setup in the `kings calendar` README |
 | tmux | Keeps a remote session alive (`remote-session`) |
 | Notion CLI (`ntn`), authenticated | API writes and the markup checker (`notion-manage`) |
 | Claude in Chrome extension | The Google account pass (`chrome-history`) |
