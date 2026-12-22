@@ -41,6 +41,6 @@ decision is a rhombus with go/stop exits.
 
 - `KINGS_BOARD` named path pointing to a board profile: a README for people and a `board.json` the script
   reads (tool, ids, fields, statuses, status map, where the flow lives). With more than one done status, the README says which one a
-  card takes. A project overrides it in its `CLAUDE.md` or `CLAUDE.local.md`
+  card takes. A project overrides it in its `AGENTS.md` or `CLAUDE.md`, or in `CLAUDE.local.md`
 - The tool the profile names (for a Notion board: the `ntn` CLI and `kings-general:notion-manage`)
 - `user-flow`: Python 3.10+ and the [draw.io desktop app](https://github.com/jgraph/drawio-desktop/releases) to export the images

@@ -1,6 +1,6 @@
 # kings-core
 
-Agents and skills that work in **any project**. They carry no project paths: they read the project's `CLAUDE.md` for what they need and fall back to the defaults in [Project conventions](#project-conventions).
+Agents and skills that work in **any project**. They carry no project paths: they read the project's `AGENTS.md` or `CLAUDE.md` for what they need and fall back to the defaults in [Project conventions](#project-conventions).
 
 Source: [`plugins/kings-core`](https://github.com/Kings-Platform/KingsAI/tree/main/plugins/kings-core).
 
@@ -42,9 +42,9 @@ flowchart LR
 
 ## Project conventions
 
-Skills and agents carry no project paths. They read the project's `CLAUDE.md` for what they need, and fall back to a default when it's silent:
+Skills and agents carry no project paths. They read the project's `AGENTS.md` or `CLAUDE.md` for what they need, and fall back to a default when it's silent:
 
-| The skills need to know | Default when `CLAUDE.md` doesn't say |
+| The skills need to know | Default when the project's file doesn't say |
 |---|---|
 | Docs folder | `.ai/`, or `docs/` when that's already the convention |
 | Index of work (demands and their status) | `demandas/README.md` in the docs folder |
