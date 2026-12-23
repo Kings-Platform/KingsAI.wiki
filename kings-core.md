@@ -16,10 +16,11 @@ Source: [`plugins/kings-core`](https://github.com/Kings-Platform/KingsAI/tree/ma
 |---|---|---|
 | `docs-sync` | ![Agent](https://img.shields.io/badge/agent-blueviolet) | Keeps the project's living docs in sync with what a session delivered; works from a written summary, never from the conversation. Then prunes the project's memory entries the docs now cover |
 | `style-review` | ![Agent](https://img.shields.io/badge/agent-blueviolet) | Reviews a branch's diff against the written standard — reports, never edits |
+| `readme-writer` | ![Agent](https://img.shields.io/badge/agent-blueviolet) | Writes or reviews the README of one repository for `readme-style`; reports what left it and where that content lives |
 | `pre-review` | ![Skill](https://img.shields.io/badge/skill-blue) | The cycle around `style-review` before human review |
 | `code-review-analysis` | ![Skill](https://img.shields.io/badge/skill-blue) | A round of PR review comments, recorded in `CR-<PR>.md` |
 | `new-demand` | ![Skill](https://img.shields.io/badge/skill-blue) | Opens a demand: inputs, context, doc with timeline, plan |
-| `readme-style` | ![Skill](https://img.shields.io/badge/skill-blue) | README standard |
+| `readme-style` | ![Skill](https://img.shields.io/badge/skill-blue) | README standard: a summary of the project, how to start, and an optional demonstration. Details go to the wiki or site |
 | `fig-layout` | ![Skill](https://img.shields.io/badge/skill-blue) | Reads a Figma `.fig` with `kings fig-parse` (KingsScript) |
 
 ## Flow
