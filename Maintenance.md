@@ -1,0 +1,51 @@
+# Maintenance
+
+How the repository is organized and how a change gets in and out.
+
+#### Index
+
+- [Structure](#structure)
+- [Adding to a plugin](#adding-to-a-plugin)
+- [Validating](#validating)
+- [CI and releases](#ci-and-releases)
+
+## Structure
+
+| Path | What it is |
+|---|---|
+| [`.claude-plugin/marketplace.json`](https://github.com/Kings-Platform/KingsAI/blob/main/.claude-plugin/marketplace.json) | The marketplace — lists every plugin |
+| `plugins/<name>/.claude-plugin/plugin.json` | A plugin's manifest |
+| `plugins/<name>/agents/` | Subagents, one `.md` each |
+| `plugins/<name>/skills/<skill>/SKILL.md` | Skills |
+| [`claude-md/`](https://github.com/Kings-Platform/KingsAI/tree/main/claude-md) | Always-on instructions, linked into `~/.claude/` |
+| [`install/`](https://github.com/Kings-Platform/KingsAI/tree/main/install) | Links the instructions and the path defaults, and creates the two private files from [`personal.example.md`](https://github.com/Kings-Platform/KingsAI/blob/main/install/personal.example.md) and [`paths.example.md`](https://github.com/Kings-Platform/KingsAI/blob/main/install/paths.example.md) |
+
+## Adding to a plugin
+
+- **Skill:** `plugins/<plugin>/skills/<name>/SKILL.md`, with `name` and a `description` that says
+  when to use it — the description is what triggers it
+- **Agent:** `plugins/<plugin>/agents/<name>.md`, with `name`, `description` and `tools`
+- **Plugin:** a folder under `plugins/` with `.claude-plugin/plugin.json`, plus its entry in
+  `marketplace.json`
+- Nothing that names a company, client or person — that goes to a private marketplace
+- Document it in this wiki ([how to edit it](Home#editing-this-wiki)): the README only lists the plugins
+
+## Validating
+
+```bash
+# Manifests
+claude plugin validate .
+claude plugin validate plugins/kings-core
+
+# Install in a throwaway config, so the real ~/.claude stays untouched
+export CLAUDE_CONFIG_DIR="$(mktemp -d)"
+claude plugin marketplace add ./KingsAI
+claude plugin install kings-core@kingsai --scope user
+claude plugin list
+```
+
+## CI and releases
+
+- Every PR runs `claude plugin validate --strict`, the KingsActions `plugin-lint` and a workflow audit; the PR title carries the release type (`[MINOR] Title`, `MAJOR|MINOR|PATCH|NONE`, or the `no-version` label).
+- On merge to `main`, each changed plugin gets its own release, tagged `x.y.z-<suffix>` (`core`, `general`, `swift`, `workspace`); one bot commit writes the `plugin.json` versions and `RELEASES.md`.
+- The plugin eval runs inside `pr.yml` when a ready PR changes a plugin; `eval.yml` runs it by hand. It spends Claude subscription quota.

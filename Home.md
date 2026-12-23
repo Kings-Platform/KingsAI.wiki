@@ -1,15 +1,18 @@
 # Kings AI Base
 
-A [Claude Code](https://code.claude.com) marketplace with reusable **agents** and **skills**, one plugin per context. The repo's [README](https://github.com/Kings-Platform/KingsAI#readme) covers install and conventions; this wiki documents **what each plugin does and how its pieces fit**.
+A [Claude Code](https://code.claude.com) marketplace with reusable **agents** and **skills**, one plugin per context. The repo's [README](https://github.com/Kings-Platform/KingsAI#readme) is the summary; this wiki documents **what each plugin does and how its pieces fit**, and [how the repository is maintained](Maintenance).
 
 ## Plugins
 
 | Plugin | Scope | Page |
 |---|---|---|
 | `kings-core` | Any project: living docs, style review, code review rounds, new demands, README style, Figma files | [kings-core](kings-core) |
-| `kings-general` | General-purpose utilities, outside any project or workflow: site icons, remote Claude Code sessions, handling Notion pages and databases | [kings-general](kings-general) |
+| `kings-general` | General-purpose utilities, outside any project or workflow: site icons, handing design work to OpenDesign, remote Claude Code sessions, handling Notion pages, databases and automations, reading and editing Strava activities, clearing chosen items from Chrome history, freeing disk space on a Mac | [kings-general](kings-general) |
 | `kings-swift` | Swift and iOS: code style and unit tests, driven by the `SWIFT_STYLE_GUIDE` and `SWIFT_UNIT_TESTS` named paths | [kings-swift](kings-swift) |
-| `kings-workspace` | Process roles: a TPO that turns an approved plan into stages, cards and a flow, and the board keeper, through the `KINGS_BOARD` named path | [kings-workspace](kings-workspace) |
+| `kings-workspace` | The Kings Team, process roles that run a delivery: a TPO that breaks an approved plan into staged cards, a board keeper that creates and updates them with a flow diagram per epic, and user flows drawn in draw.io, with one drawing per test scenario. Also the steps from finished work to a merged pull request. Driven by the `KINGS_BOARD` named path | [kings-workspace](kings-workspace) |
+| [`kings-career`](https://github.com/Kings-Products/KingsCareer) (own repository, listed here) | Job search as an operation: find roles, screen a posting, apply through an ATS or by email, reach out on LinkedIn, triage the inbox, prepare for interviews — with the human approving what goes out. Driven by the `CAREER_PROFILE` named path | [KingsCareer wiki](https://github.com/Kings-Products/KingsCareer/wiki) |
+
+Company-specific plugins live in their own private marketplaces, installed next to this one.
 
 ## Two ideas behind every plugin
 
@@ -24,7 +27,7 @@ claude plugin marketplace add Kings-Platform/KingsAI
 claude plugin install kings-core@kingsai --scope user
 ```
 
-Named paths: defaults ship in `claude-md/paths.md`; a machine overrides a name in `~/.kings-ai/paths.md`. Details in the README's [Named paths](https://github.com/Kings-Platform/KingsAI#named-paths).
+Named paths: defaults ship in `claude-md/paths.md`; a machine overrides a name in `~/.kings-ai/paths.md`. Details in [Named paths](Global-instructions#named-paths). Scopes and updates: [Install and updates](Install-and-updates).
 
 ## Editing this wiki
 

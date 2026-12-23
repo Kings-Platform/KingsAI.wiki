@@ -8,4 +8,6 @@
 
 **Repo**
 - [README](https://github.com/Kings-Platform/KingsAI#readme)
-- [Install & named paths](https://github.com/Kings-Platform/KingsAI#install)
+- [Install and updates](Install-and-updates)
+- [Global instructions](Global-instructions)
+- [Maintenance](Maintenance)
