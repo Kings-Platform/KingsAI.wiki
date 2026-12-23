@@ -7,7 +7,7 @@ What a skill needs besides Claude Code. Install only what the skills you use ask
 | Tool | For |
 |---|---|
 | [KingsScript](https://github.com/Kings-Platform/KingsScript) (`kings`) | `fig-layout` |
-| GitHub CLI (`gh`), signed in | `code-review-analysis` |
+| GitHub CLI (`gh`), signed in | `code-review-analysis`, `docs-sync` |
 
 ## kings-general
 
@@ -18,7 +18,7 @@ What a skill needs besides Claude Code. Install only what the skills you use ask
 | tmux | `remote-session` |
 | Notion CLI (`ntn`), authenticated | `notion-manage`: API writes and the check of a written page |
 | Claude in Chrome extension | `chrome-history` (Google account), `notion-automations`, `strava-web`, `whatsapp-web` |
-| ImageMagick, and Chrome or `rsvg-convert` | `site-icon` |
+| ImageMagick, and Chrome or `rsvg-convert` | `site-icon`: ImageMagick alone drops the gradients of an SVG |
 
 ## kings-swift
 
@@ -34,7 +34,8 @@ What a skill needs besides Claude Code. Install only what the skills you use ask
 | `KINGS_BOARD`, a [named path](Global-instructions#named-paths) | A board profile: a README for people and the `board.json` that the script reads |
 | The tool that the profile names | For a Notion board, the `ntn` CLI and `kings-general` |
 | GitHub CLI (`gh`), signed in | `git-delivery` |
-| Python 3.10+ and the [draw.io desktop app](https://github.com/jgraph/drawio-desktop/releases) | `user-flow` |
+| Python 3 | `board` |
+| [KingsScript](https://github.com/Kings-Platform/KingsScript) (`kings`), Python 3.10+ and the [draw.io desktop app](https://github.com/jgraph/drawio-desktop/releases) | `user-flow` |
 
 ## kings-career
 
