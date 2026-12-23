@@ -3,12 +3,6 @@
 Optional: a plugin works without them. They add the author's working rules to every session, and the
 **named paths** that tell the skills where your own guides are.
 
-#### Index
-
-- [Install them](#install-them)
-- [Named paths](#named-paths)
-- [Only the named path, in your own CLAUDE.md](#only-the-named-path-in-your-own-claudemd)
-
 ## Install them
 
 Plugins can't carry always-on instructions, so [`claude-md/global.md`](https://github.com/Kings-Platform/KingsAI/blob/main/claude-md/global.md) is
