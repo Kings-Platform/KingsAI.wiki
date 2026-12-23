@@ -2,13 +2,6 @@
 
 How the repository is organized and how a change gets in and out.
 
-#### Index
-
-- [Structure](#structure)
-- [Adding to a plugin](#adding-to-a-plugin)
-- [Validating](#validating)
-- [CI and releases](#ci-and-releases)
-
 ## Structure
 
 | Path | What it is |
@@ -28,7 +21,7 @@ How the repository is organized and how a change gets in and out.
 - **Plugin:** a folder under `plugins/` with `.claude-plugin/plugin.json`, plus its entry in
   `marketplace.json`
 - Nothing that names a company, client or person — that goes to a private marketplace
-- Document it in this wiki ([how to edit it](Home#editing-this-wiki)): the README only lists the plugins
+- The site documents it from these files. Write a [guide](#editing-the-guides) only for what they cannot tell
 
 ## Validating
 
@@ -49,3 +42,21 @@ claude plugin list
 - Every PR runs `claude plugin validate --strict`, the KingsActions `plugin-lint` and a workflow audit; the PR title carries the release type (`[MINOR] Title`, `MAJOR|MINOR|PATCH|NONE`, or the `no-version` label).
 - On merge to `main`, each changed plugin gets its own release, tagged `x.y.z-<suffix>` (`core`, `general`, `swift`, `workspace`); one bot commit writes the `plugin.json` versions and `RELEASES.md`.
 - The plugin eval runs inside `pr.yml` when a ready PR changes a plugin; `eval.yml` runs it by hand. It spends Claude subscription quota.
+- After a release, `site-publish` builds this site with [Agents Atlas](https://github.com/Kings-Products/agents-atlas). It includes the current `main` of KingsCareer.
+
+## Editing the guides
+
+The guides are the pages of the [wiki](https://github.com/Kings-Platform/KingsAI/wiki). `_Sidebar.md` gives their names and order,
+and a page that is not in it stays out of the site.
+
+- Push the change to the branch `pr-<PR number>` of `KingsAI.wiki.git`, never to `master`. When the pull request
+  merges, `wiki-sync` publishes the branch and deletes it.
+- The next release updates the site. To publish without one, run `site-publish` by hand.
+
+Build it on your machine:
+
+```bash
+pip install "agents-atlas~=0.2.0"
+git clone https://github.com/Kings-Platform/KingsAI.wiki.git ../KingsAI.wiki
+DOCS_WIKI=../KingsAI.wiki .github/scripts/build-site.sh
+```

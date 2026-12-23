@@ -1,13 +1,6 @@
-**[Home](Home)**
-
-**Plugins**
-- [kings-core](kings-core)
-- [kings-general](kings-general)
-- [kings-swift](kings-swift)
-- [kings-workspace](kings-workspace)
-
-**Repo**
-- [README](https://github.com/Kings-Platform/KingsAI#readme)
+- [How it works](How-it-works)
 - [Install and updates](Install-and-updates)
+- [Requirements](Requirements)
 - [Global instructions](Global-instructions)
+- [Project conventions](Project-conventions)
 - [Maintenance](Maintenance)

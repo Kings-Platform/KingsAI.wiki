@@ -1,10 +1,6 @@
 # Install and updates
 
-#### Index
-
-- [Install](#install)
-- [Update](#update)
-- [Auto-update](#auto-update)
+Add the marketplace, choose where each plugin applies, and keep them up to date.
 
 ## Install
 
